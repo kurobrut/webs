@@ -26,7 +26,7 @@ function renderFilters(){
 $("filters").addEventListener("click",e=>{const b=e.target.closest("[data-filter]");if(!b)return;filter=b.dataset.filter;renderFilters();renderHouses()});
 function renderHero(){
   const art=document.querySelector(".hero-art"); if(!art)return;
-  const shots=houses.flatMap(h=>(h.images||[]).filter(src=>typeof src==="string"&&/^https?:\/\//i.test(src)).slice(0,3));
+  const shots=houses.flatMap(h=>(h.images||[]).filter(src=>typeof src==="string"&&/^data:image\//i.test(src)).slice(0,3));
   const chosen=shots.slice(0,3);
   art.innerHTML=chosen.length?chosen.map((src,i)=>'<div><img src="'+esc(src)+'" alt="Kalista Houses customer listing screenshot '+(i+1)+'" loading="lazy"></div>').join(""):'<div class="hero-placeholder"><span>♡</span><small>House screenshots will appear here</small></div>';
 }
