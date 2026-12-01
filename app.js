@@ -34,9 +34,10 @@ function renderHero(){
 function renderCategories(){
   const el=$("categoryGrid");if(!el)return;
   const types=[...new Set(houses.map(h=>h.type).filter(Boolean))].slice(0,4);
-  el.innerHTML=types.length?types.map((type,i)=>{const house=houses.find(h=>h.type===type&&h.images?.length);const src=house?.images?.[0];return '<button class="category-card" onclick="filterByCategory('+JSON.stringify(type).replace(/"/g,'&quot;')+')"><div class="category-image">'+(src?'<img src="'+esc(src)+'" alt="'+esc(type)+'">':'<span>⌂</span>')+'</div><div class="category-copy"><span class="category-icon">⌂</span><div><b>'+esc(type)+'</b><small>Explore house builds</small></div><span class="category-arrow">›</span></div></button>'}).join(""):'<div class="category-empty">House categories will appear here.</div>';
+  el.innerHTML=types.length?types.map((type,i)=>{const house=houses.find(h=>h.type===type&&h.images?.length);const src=house?.images?.[0];return '<button class="category-card" data-category="'+esc(type)+'"><div class="category-image">'+(src?'<img src="'+esc(src)+'" alt="'+esc(type)+'">':'<span>⌂</span>')+'</div><div class="category-copy"><span class="category-icon">⌂</span><div><b>'+esc(type)+'</b><small>Explore house builds</small></div><span class="category-arrow">›</span></div></button>'}).join(""):'<div class="category-empty">House categories will appear here.</div>';
 }
 function filterByCategory(type){filter=type;renderFilters();renderHouses();$("listingSection").scrollIntoView({behavior:"smooth"})}
+document.addEventListener("click",e=>{const card=e.target.closest("[data-category]");if(card)filterByCategory(card.dataset.category)});
 function renderFeatured(){
   const el=$("featuredGrid");if(!el)return;
   let picks=houses.filter(h=>h.featured).slice(0,4);if(!picks.length)picks=houses.slice(0,4);
