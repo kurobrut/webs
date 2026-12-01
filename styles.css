@@ -61,3 +61,42 @@ body{overflow-x:hidden;padding-bottom:env(safe-area-inset-bottom)}
 .profile-shell details{padding:16px;border:1px solid #f0e2eb;border-radius:16px;background:#fffafd}
 .profile-shell summary{cursor:pointer;color:#a44470;font-weight:900}
 @media(max-width:600px){.profile-top{align-items:flex-start}.profile-top .danger{min-height:44px}}
+
+/* Kalista Houses — refined boutique theme */
+:root{--ink:#493b45;--muted:#897984;--rose:#b56e88;--deep:#805267;--soft:#fff4f7}
+body{background:#fcf9f7;color:var(--ink);font-family:Inter,"Avenir Next",Arial,sans-serif}
+.header{background:#fffdfb;border-bottom:1px solid #f0e5e8}
+.brand{display:block;text-decoration:none;color:#684b5c;font-family:Georgia,serif;font-size:25px;font-weight:600;letter-spacing:.1px}
+.brand small{display:block;font:10px Arial,sans-serif;letter-spacing:2px;text-transform:uppercase;color:#a77c8f;padding-left:0}
+.hero{background:linear-gradient(125deg,#f8e9ed,#fff8f5 55%,#f2eef3);border:1px solid #ead8df;box-shadow:0 14px 38px #79536512;border-radius:25px}
+.hero h1,.sectionhead h2,.trust-intro h2,.trust-info h2,.custom-request h2{font-family:Georgia,"Times New Roman",serif;font-weight:500;letter-spacing:-.7px;color:#594453}
+.hero-art div{border:4px solid #fff;border-radius:15px;box-shadow:0 8px 20px #67465714}
+.btn{background:#94677d;color:#fff;border-radius:999px;box-shadow:none}
+.btn:hover{background:#805267}
+.softbtn,.filter{border:1px solid #eadde2;box-shadow:none;background:#fffdfc;color:#795c6d}
+.filter.active{background:#94677d;border-color:#94677d;box-shadow:none}
+.house,.panel{border:1px solid #eee2e6;box-shadow:0 8px 24px #7953650b;border-radius:18px}
+.house:hover{transform:translateY(-3px);box-shadow:0 12px 28px #79536514}
+.housebody h3{font:500 22px Georgia,serif;color:#594453}
+.tag{background:#fbf0f3;border-color:#f0dfe5;color:#92677c}
+.price{color:#94677d}
+.field{border:1px solid #eadde2;box-shadow:none;border-radius:12px}
+.field:focus{border-color:#bd8ca0;box-shadow:0 0 0 3px #bd8ca022}
+.trust-grid{margin:48px 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.trust-intro{grid-column:span 4;max-width:700px}
+.trust-intro h2,.trust-info h2,.custom-request h2{font-size:clamp(28px,4vw,39px);margin:7px 0}
+.trust-intro p,.trust-info p,.custom-request p{color:var(--muted);line-height:1.75}
+.trust-step{padding:20px;border:1px solid #eee2e6;border-radius:16px;background:#fffdfc}
+.trust-step span{font:italic 24px Georgia;color:#b88a9d}
+.trust-step h3{font:500 19px Georgia;margin:14px 0 7px;color:#594453}
+.trust-step p{font-size:13px;color:var(--muted);line-height:1.7;margin:0}
+.trust-info{grid-template-columns:1fr 1fr;gap:34px;padding:28px;border:1px solid #eee2e6;border-radius:20px;background:#fffdfc}
+.trust-info details{padding:13px 0;border-bottom:1px solid #f0e5e8}
+.trust-info summary{cursor:pointer;color:#765568;font-weight:600}
+.trust-info details p{font-size:13px;margin-bottom:0}
+.safety-note{padding:13px;border-radius:12px;background:#faf2f3;border:1px solid #f0e1e4}
+.custom-request{display:grid;grid-template-columns:.8fr 1.2fr;gap:26px;margin:48px 0}
+.custom-request .btn{width:max-content}
+.footer{border-top:1px solid #eee2e6;color:#9a8791;font-weight:400}
+@media(max-width:760px){.trust-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.trust-intro{grid-column:span 2}.trust-info,.custom-request{grid-template-columns:1fr}.trust-info{padding:19px}.custom-request{gap:10px}}
+@media(max-width:420px){.trust-grid{gap:9px}.trust-step{padding:14px}.trust-step h3{font-size:17px}}
