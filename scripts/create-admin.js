@@ -5,7 +5,7 @@ const { ensureSchema, run } = require('../lib/db');
 const u = require('../lib/util');
 
 (async () => {
-  const [email, password, name = 'Petal Plaza Admin'] = process.argv.slice(2);
+  const [email, password, name = 'Kalista Houses Admin'] = process.argv.slice(2);
   if (!email || !u.validEmail(email.toLowerCase()) || !u.validPassword(password)) {
     console.error('Usage: node scripts/create-admin.js you@example.com "password-12-to-72-bytes" ["Display Name"]');
     process.exit(1);
