@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#fcf8f5"><meta name="description" content="Discover thoughtfully decorated Adopt Me house builds at Petal Plaza.">
+<title>Petal Plaza — Adopt Me House Boutique</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="header"><nav class="nav">
+<div class="brand">Petal Plaza<small>the house boutique ♡</small></div>
+<div class="links"><button class="active" data-view="shop">Shop houses</button><button class="hidden" data-view="orders" data-roles="buyer">My orders</button><button class="hidden" data-view="messages" data-roles="signedin">Messages</button><button class="hidden" data-view="seller" data-roles="seller,admin">Seller inbox</button><button data-view="account">My account</button><button class="hidden" data-view="admin" data-roles="admin">Admin</button><button class="hidden" data-view="notifications" data-roles="signedin">🔔 Alerts <b id="notifCount" class="hidden">0</b></button></div>
+<button class="softbtn" onclick="openCart()">♡ Cart <b id="cartCount">0</b></button>
+</nav></header>
+<main class="wrap">
+<section id="shopView">
+<div class="hero"><div><div class="eyebrow">a home made special</div><h1>Find a house that feels like you.</h1><p>Explore pre-built Adopt Me house designs, browse every angle in the photo gallery, and request your favorite build. Your order is completed through a manual in-game handoff.</p><button class="btn" onclick="document.getElementById('listingSection').scrollIntoView({behavior:'smooth'})">Browse house listings ✿</button></div>
+<div class="hero-art"><div><img src="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?w=700" alt="Cozy interior inspiration"></div><div><img src="https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?w=500" alt="Living room inspiration"></div><div><img src="https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?w=500" alt="Interior inspiration"></div></div></div>
+<div class="section" id="listingSection"><div class="sectionhead"><div><div class="eyebrow">the collection</div><h2>Available house builds</h2></div><div class="tools"><input class="field" id="search" placeholder="Search house names…" oninput="renderHouses()"><select class="field" id="sort" onchange="renderHouses()"><option value="featured">Featured</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option></select></div></div><div class="filters" id="filters"></div><div class="grid" id="houseGrid"></div></div>
+</section>
+<section id="cartView" class="hidden"><div class="sectionhead"><div><div class="eyebrow">saved for later</div><h2>Your cart</h2></div><button class="plain" onclick="navigate('shop')">← Keep browsing</button></div><div class="two"><div class="panel" id="cartLines"></div><div class="panel stack"><h3>Order summary</h3><div class="row"><span class="muted">Subtotal</span><b id="subtotal">₱0.00</b></div><div class="row"><b>Total</b><strong class="price" id="total">₱0.00</strong></div><div class="notice">This is a request for a pre-built house. The seller will contact you to arrange an in-game meeting and complete the handoff manually. No automatic delivery or payment processing occurs here.</div><button class="btn" onclick="checkout()">Request checkout ♡</button></div></div></section>
+<section id="messagesView" class="hidden">
+<div class="sectionhead"><div><div class="eyebrow">talk here</div><h2>Messages</h2></div></div>
+<div class="two msgwrap">
+<aside class="panel"><div class="stack" id="threadList"></div><h3 style="margin:16px 0 8px;font-size:15px">Start a conversation</h3><div class="stack" id="contactList"></div></aside>
+<div class="panel msgpane"><div class="row"><b id="chatTitle">Pick someone to talk to</b></div><div class="chatlog" id="chatLog"></div><form class="chatform" id="chatForm" autocomplete="off"><input class="field" id="chatInput" maxlength="2000" placeholder="Write a message…"><button class="btn" type="submit">Send</button></form></div>
+</div>
+</section>
+<section id="notificationsView" class="hidden">
+<div class="sectionhead"><div><div class="eyebrow">updates</div><h2>Notifications</h2></div><button class="softbtn" id="markAllRead">Mark all read</button></div>
+<div class="stack" id="notificationList"></div>
+</section>
+<section id="sellerView" class="hidden"><div class="sectionhead"><div><div class="eyebrow">seller workspace</div><h2>Order inbox</h2></div><span class="tag" id="sellerOrderCount">0 orders</span></div><div class="notice" style="margin-bottom:15px">Update each order as you accept it, confirm payment, and arrange the in-game handoff. Every order is handled separately; house listings remain available for future buyers.</div><div class="stack" id="sellerOrders"></div></section>
+<section id="ordersView" class="hidden"><div class="sectionhead"><div><div class="eyebrow">purchase history</div><h2>My orders</h2></div></div><div class="panel" id="orderList"></div></section>
+<section id="accountView" class="hidden"><div class="sectionhead"><div><div class="eyebrow">your details</div><h2>My account</h2></div></div><div class="panel stack"><div id="authPanel" class="stack"><p class="muted">Sign in to save your profile and view your orders from this account. New registrations are buyer accounts.</p><div class="formgrid"><label id="authNameWrap">Display name<input class="field" id="authName" autocomplete="name" placeholder="Your name"></label><label>Email<input class="field" id="authEmail" type="email" autocomplete="email" placeholder="you@example.com"></label><label>Password<input class="field" id="authPassword" type="password" autocomplete="current-password" minlength="12" placeholder="At least 12 characters"></label></div><div class="row" style="justify-content:flex-start;flex-wrap:wrap"><button class="btn" id="authSubmit" onclick="submitAuth()">Sign in</button><button class="softbtn" id="authSwitch" onclick="toggleAuthMode()">Create buyer account</button></div><span class="muted" id="authMessage" role="status"></span></div><div id="profilePanel" class="stack hidden"><p class="muted">Profile saved to your account.</p><div class="row"><span id="accountIdentity" class="tag"></span><button class="softbtn" onclick="logout()">Sign out</button></div><div class="formgrid"><label>Display name<input class="field" id="custName" autocomplete="name" placeholder="Your name"></label><label>Roblox username<input class="field" id="roblox" placeholder="Roblox username"></label><label class="full">Preferred contact (optional)<input class="field" id="contact" placeholder="Discord username or other contact"></label></div><button class="btn" style="width:max-content" onclick="saveAccount()">Save profile</button><span class="muted" id="saved" role="status"></span><details><summary>Change password</summary><div class="formgrid" style="margin-top:10px"><label>Current password<input class="field" id="currentPassword" type="password" autocomplete="current-password"></label><label>New password<input class="field" id="newPassword" type="password" autocomplete="new-password" minlength="12"></label></div><button class="softbtn" style="margin-top:10px" onclick="changePassword()">Update password</button><span class="muted" id="passwordMessage" role="status"></span></details></div><div class="notice">Accounts and orders require the included server to be running. Open this site through http://localhost:3000; opening the HTML file directly will not connect to the account backend.</div></div></section>
+<section id="adminView" class="hidden"><div class="sectionhead"><div><div class="eyebrow">behind the boutique</div><h2>Admin dashboard</h2></div><span class="tag">Server-backed demo</span></div>
+<div class="notice" style="margin-bottom:15px">Admin access is protected by account roles. Listings and orders use the server database. Payment is coordinated manually; this site does not collect money.</div>
+<div class="panel stack" style="margin-bottom:16px"><h3>Create seller account</h3><div class="formgrid"><label>Seller display name<input class="field" id="sellerName" placeholder="Seller name"></label><label>Seller email<input class="field" id="sellerEmail" type="email" placeholder="seller@example.com"></label><label>Temporary password<input class="field" id="sellerPassword" type="password" minlength="12" placeholder="At least 12 characters"></label></div><button class="softbtn" style="width:max-content" onclick="createSeller()">Create seller</button><span class="muted" id="sellerMessage" role="status"></span></div><div class="stats" id="stats"></div><div class="tabs"><button class="active" onclick="adminTab('listings',this)">House listings</button><button onclick="adminTab('orders',this)">Order requests</button></div>
+<div id="listingsTab" class="panel stack"><h3>Add a house listing</h3><div class="formgrid">
+<label>House listing name<input class="field" id="hName" placeholder="e.g. Pink Palace"></label>
+<label>Price (PHP)<input class="field" id="hPrice" type="number" min="1" step="1" placeholder="250"></label>
+<label>House type / map<select class="field" id="hType"><option>Family House</option><option>Modern Mansion</option><option>Tiny Home</option><option>Glitched House</option><option>Other</option></select></label>
+<label>Theme<input class="field" id="hTheme" placeholder="Coquette, modern, cottage…"></label>
+<label class="full">Description<textarea class="field" id="hDesc" placeholder="Describe the build, rooms, details and what is included…"></textarea></label>
+<label class="full">House screenshots <input class="field" id="hImages" type="file" accept="image/*" multiple><small class="muted">Select multiple images. Use clear exterior and interior views. Demo limit: keep images reasonably small.</small></label>
+</div><div class="previewstrip" id="uploadPreview"></div><button class="btn" style="width:max-content" onclick="addHouse()">Publish house listing</button><h3>Current listings</h3><div id="inventory"></div></div>
+<div id="ordersTab" class="panel hidden"><div id="adminOrders"></div></div>
+</section>
+<div class="footer">Petal Plaza ♡ Independent fan-made Adopt Me house marketplace concept. Not affiliated with Roblox or Uplift Games.</div>
+</main>
+<div id="overlay"></div><div id="toast" class="toast hidden"></div>
+<script src="app.js"></script>
+</body></html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
