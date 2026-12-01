@@ -50,3 +50,14 @@ body{overflow-x:hidden;padding-bottom:env(safe-area-inset-bottom)}
 .chatform{display:flex;gap:8px}.chatform .field{flex:1}
 #notifCount{background:#ba5580;color:#fff;border-radius:999px;padding:1px 7px;margin-left:4px;font-size:11px}
 @media(max-width:760px){.msgwrap{grid-template-columns:1fr}}
+
+/* Profile refresh */
+.profile-shell{max-width:900px;margin:0 auto;padding:clamp(18px,3vw,30px);gap:22px}
+.profile-top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 20px;border:1px solid #f1dce7;border-radius:20px;background:linear-gradient(120deg,#fff1f7,#f5f0ff)}
+.profile-top h3{font:700 25px "Baloo 2",sans-serif;color:#60445b;margin:5px 0 8px}
+.profile-section{display:grid;gap:13px}
+.profile-section h3{font:700 21px "Baloo 2",sans-serif;color:#60445b;margin:0}
+.profile-section .formgrid{gap:14px}
+.profile-shell details{padding:16px;border:1px solid #f0e2eb;border-radius:16px;background:#fffafd}
+.profile-shell summary{cursor:pointer;color:#a44470;font-weight:900}
+@media(max-width:600px){.profile-top{align-items:flex-start}.profile-top .danger{min-height:44px}}
