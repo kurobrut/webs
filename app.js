@@ -95,9 +95,9 @@ function renderOrders(){$("orderList").innerHTML=orders.length?orders.map(o=>`<a
 async function loadAdminOverview(){
   const panel=$("adminInsights");if(!panel||currentUser?.role!=="admin")return;
   try{
-    const data=await apiFetch("/api/admin/overview"),s=data.stats||{};
-    const metrics=[["Users",s.users],["Sellers",s.sellers],["Listings",s.listings],["Orders",s.orders],["Active orders",s.pending],["Delivered / completed",s.completed],["Wishlist saves",s.wishlist],["Approved reviews",s.reviews]];
-    panel.innerHTML='<h3>Marketplace overview</h3><div class="stats">'+metrics.map(x=>'<div class="stat">'+esc(x[0])+'<strong>'+Number(x[1]||0)+'</strong></div>').join("")+'</div><h3>Custom house requests</h3>'+(data.customRequests?.length?data.customRequests.map(r=>'<article class="trust-step"><b>#'+r.id+' · '+esc(r.buyer)+'</b><p>'+esc(r.type)+' · '+esc(r.theme)+' · '+money(r.budget)+'</p><p>'+esc(r.description)+'</p><small>'+esc(r.contactMethod)+' · '+esc(r.email)+'</small></article>').join(""):'<p class="muted">No custom requests yet.</p>')+'<h3>Review moderation</h3>'+(data.reviews?.length?data.reviews.map(r=>'<article class="trust-step"><b>Review #'+r.id+' · '+r.rating+'/5 · '+esc(r.status)+'</b><p>'+esc(r.body)+'</p><small>Order '+esc(r.orderId)+' · Listing '+r.listingId+'</small>'+(r.status==="pending"?'<div class="row"><button class="softbtn" onclick="moderateReview('+r.id+',\'approved\')">Approve</button><button class="danger" onclick="moderateReview('+r.id+',\'rejected\')">Reject</button></div>':'')+'</article>').join(""):'<p class="muted">No reviews submitted.</p>')+'<h3>Recent audit activity</h3>'+(data.activity?.length?data.activity.map(x=>'<p class="muted">'+esc(x.action)+' · '+esc(x.detail)+' · '+esc(fmtDate(x.date))+'</p>').join(""):'<p class="muted">No recent audit events.</p>');
+    const data=await apiFetch("/api/admin/overview");
+    const activity=(data.activity||[]).slice(0,6);
+    panel.innerHTML=activity.length?activity.map(x=>'<div class="admin-activity"><span>'+esc(x.action.replace(/[._]/g," "))+'</span><small>'+esc(fmtDate(x.date))+'</small></div>').join(""):'<p class="muted">No recent activity yet.</p>';
   }catch(e){panel.innerHTML='<p class="muted">'+esc(e.message)+'</p>'}
 }
 async function moderateReview(id,status){
