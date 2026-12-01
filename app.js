@@ -23,7 +23,13 @@ function navigate(v){if((v==="messages"||v==="notifications")&&!currentUser){toa
 document.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>navigate(b.dataset.view));
 function renderFilters(){let types=["All",...new Set(houses.map(h=>h.type))];$("filters").innerHTML=types.map(t=>`<button class="filter ${filter===t?'active':''}" data-filter="${esc(t)}">${esc(t)}</button>`).join("")}
 $("filters").addEventListener("click",e=>{const b=e.target.closest("[data-filter]");if(!b)return;filter=b.dataset.filter;renderFilters();renderHouses()});
-function renderHouses(){let q=$("search").value.toLowerCase(),arr=houses.filter(h=>(filter==="All"||h.type===filter)&&(h.name+" "+h.theme+" "+h.type+" "+h.desc).toLowerCase().includes(q));let s=$("sort").value;if(s==="low")arr.sort((a,b)=>a.price-b.price);if(s==="high")arr.sort((a,b)=>b.price-a.price);$("houseGrid").innerHTML=arr.length?arr.map(h=>`<article class="house"><div class="cover" onclick="openGallery(${h.id})">${h.images?.[0]?`<img src="${esc(h.images[0])}" alt="${esc(h.name)} preview">`:'<div class="placeholder">🏡</div>'}<span class="ribbon">${h.featured?'✦ Featured':'House build'}</span><span class="count">▧ ${h.images?.length||0} photos</span></div><div class="housebody"><div class="meta"><span class="tag">${esc(h.type)}</span><span class="tag">${esc(h.theme||"Custom theme")}</span></div><h3>${esc(h.name)}</h3><div class="desc">${esc(h.desc)}</div><div class="row"><span class="price">${money(h.price)}</span><small class="muted">Manual delivery</small></div><div class="houseactions"><button class="softbtn" onclick="openGallery(${h.id})">View photos</button><button class="btn" onclick="addCart(${h.id})">Add to cart ♡</button></div></div></article>`).join(""):'<div class="empty">No house listings match your search yet ♡</div>'}
+function renderHero(){
+  const art=document.querySelector(".hero-art"); if(!art)return;
+  const shots=houses.flatMap(h=>(h.images||[]).filter(src=>typeof src==="string"&&/^https?:\/\//i.test(src)).slice(0,3));
+  const chosen=shots.slice(0,3);
+  art.innerHTML=chosen.length?chosen.map((src,i)=>'<div><img src="'+esc(src)+'" alt="Kalista Houses customer listing screenshot '+(i+1)+'" loading="lazy"></div>').join(""):'<div class="hero-placeholder"><span>♡</span><small>House screenshots will appear here</small></div>';
+}
+function renderHouses(){renderHero();let q=$("search").value.toLowerCase(),arr=houses.filter(h=>(filter==="All"||h.type===filter)&&(h.name+" "+h.theme+" "+h.type+" "+h.desc).toLowerCase().includes(q));let s=$("sort").value;if(s==="low")arr.sort((a,b)=>a.price-b.price);if(s==="high")arr.sort((a,b)=>b.price-a.price);$("houseGrid").innerHTML=arr.length?arr.map(h=>`<article class="house"><div class="cover" onclick="openGallery(${h.id})">${h.images?.[0]?`<img src="${esc(h.images[0])}" alt="${esc(h.name)} preview">`:'<div class="placeholder">🏡</div>'}<span class="ribbon">${h.featured?'✦ Featured':'House build'}</span><span class="count">▧ ${h.images?.length||0} photos</span></div><div class="housebody"><div class="meta"><span class="tag">${esc(h.type)}</span><span class="tag">${esc(h.theme||"Custom theme")}</span></div><h3>${esc(h.name)}</h3><div class="desc">${esc(h.desc)}</div><div class="row"><span class="price">${money(h.price)}</span><small class="muted">Manual delivery</small></div><div class="houseactions"><button class="softbtn" onclick="openGallery(${h.id})">View photos</button><button class="btn" onclick="addCart(${h.id})">Add to cart ♡</button></div></div></article>`).join(""):'<div class="empty">No house listings match your search yet ♡</div>'}
 function addCart(id){let h=houses.find(x=>x.id===id);if(!h)return;if(cart.some(x=>x.id===id))return toast("This house is already in your cart");cart.push({id,qty:1});save();updateCount();toast("House added to your cart ♡")}
 function updateCount(){$("cartCount").textContent=cart.length}
 function openCart(){navigate("cart")}
@@ -118,3 +124,14 @@ renderFilters();renderHouses();updateCount();initBackend();
 
 
 
+
+document.getElementById("customRequestForm")?.addEventListener("submit",async event=>{
+  event.preventDefault();
+  const message=document.getElementById("customRequestMessage");
+  if(!currentUser){message.textContent="Please sign in with a buyer account before sending a custom request.";navigate("account");return}
+  if(currentUser.role!=="buyer"){message.textContent="Custom house requests are available to buyer accounts.";return}
+  const form=event.currentTarget,values=Object.fromEntries(new FormData(form).entries());
+  values.budget=Number(values.budget); message.textContent="Sending your request…";
+  try{await apiFetch("/api/custom-requests",{method:"POST",body:JSON.stringify(values)});form.reset();message.textContent="Your request has been received. ♡";toast("Custom request sent ♡")}
+  catch(error){message.textContent=error.message}
+});
