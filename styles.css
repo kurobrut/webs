@@ -109,3 +109,42 @@ body{background:#fcf9f7;color:var(--ink);font-family:Inter,"Avenir Next",Arial,s
 .review-form{padding:12px;border:1px solid #eee2e6;border-radius:13px;background:#fffdfc}
 .review-form summary{cursor:pointer;color:#805267;font-weight:700}
 @media(max-width:420px){.order-progress li{font-size:9px;padding-left:0;padding-right:0}}
+
+/* Simple storefront refresh */
+body{background:#fffafc;background-image:none;color:#493b45;font-family:Inter,Arial,sans-serif}
+.header{background:#fff;border-bottom:1px solid #f0e5eb;box-shadow:none}
+.nav{max-width:1320px;padding:14px 28px;gap:24px}
+.brand{font:600 24px/1 Georgia,serif;color:#9d5577;letter-spacing:0}
+.brand:before{display:none}
+.brand small{display:none}
+.links{gap:8px}
+.links button{font-size:14px;font-weight:600;color:#65545e}
+.links button.active,.links button:hover{background:#fbedf3;color:#9d5577}
+.auth-nav{display:flex;align-items:center;gap:10px}
+.nav-login{background:transparent;color:#725b68;padding:10px 13px;font-weight:600}
+.nav-signup{background:#a95e7e;color:#fff;padding:10px 17px;border-radius:8px;font-weight:600}
+.nav-signup:hover{background:#914866}
+.wrap{max-width:1320px;padding:26px 28px 12px}
+#shopView>.section{margin-top:0}
+.sectionhead{align-items:center;margin-bottom:18px}
+.sectionhead h2{font:600 29px/1.2 Georgia,serif;color:#493b45;margin:3px 0}
+.eyebrow{font-size:10px;letter-spacing:1.5px;color:#a36a82}
+.tools{gap:8px}
+.field{border:1px solid #eadde4;border-radius:8px;background:#fff;color:#493b45}
+.grid{grid-template-columns:repeat(auto-fill,minmax(245px,1fr));gap:20px}
+.house{border:1px solid #eee3e9;border-radius:10px;background:#fff;box-shadow:0 3px 14px #55334408;overflow:hidden}
+.house:hover{transform:translateY(-3px);box-shadow:0 8px 24px #55334412}
+.cover{border-radius:0;background:#f7f1f4}
+.cover img{aspect-ratio:4/3;object-fit:cover}
+.housebody{padding:15px}
+.housebody h3{font:600 19px/1.25 Georgia,serif;color:#493b45}
+.house .price{color:#9d5577;font-size:19px}
+.tag{background:#fbf1f5;color:#93627a;border:1px solid #f0e1e8}
+.btn{background:#a95e7e;border:0;border-radius:8px;box-shadow:none;padding:10px 15px;font-size:13px}
+.btn:hover{background:#914866;transform:translateY(-1px);box-shadow:none}
+.softbtn{border-radius:8px;background:#fbf1f5;border-color:#f0e1e8;color:#92556f}
+.empty{border:1px dashed #e9d9e1;border-radius:10px;background:#fff;padding:42px;color:#8c7a83}
+.footer{padding:30px 0 18px;text-align:center;color:#9a8790;font-size:12px}
+.hidden{display:none!important}
+@media(max-width:760px){.nav{padding:12px 16px;gap:12px;flex-wrap:wrap}.brand{font-size:21px}.links{order:3;flex-basis:100%;overflow-x:auto}.auth-nav{margin-left:auto}.wrap{padding:18px 15px 10px}.sectionhead{align-items:flex-start;flex-direction:column}.tools{width:100%;display:grid;grid-template-columns:1fr 1fr}.tools #search{grid-column:1/-1}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.housebody{padding:11px}.housebody h3{font-size:16px}.houseactions{flex-wrap:wrap}.houseactions button{font-size:11px;padding:8px}.meta{flex-wrap:wrap}}
+@media(max-width:420px){.grid{grid-template-columns:1fr}.auth-nav{gap:4px}.nav-signup,.nav-login{padding:8px 10px;font-size:12px}}
