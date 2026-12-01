@@ -1,8 +1,8 @@
 {
-  "name": "petal-plaza-vercel",
+  "name": "kalista-houses",
   "version": "2.0.0",
   "private": true,
-  "description": "Petal Plaza on Vercel: static frontend plus serverless API backed by Neon Postgres",
+  "description": "Kalista Houses on Vercel: static frontend plus serverless API backed by Neon Postgres",
   "engines": { "node": ">=20" },
   "dependencies": {
     "bcryptjs": "^2.4.3",
