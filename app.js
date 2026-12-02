@@ -16,7 +16,7 @@ let placingOrder=false,orderKey=null;
 const fmtDate=s=>{try{return new Intl.DateTimeFormat(undefined,{dateStyle:"medium",timeStyle:"short"}).format(new Date(s))}catch{return String(s??"")}};
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function toast(t){$("toast").textContent=t;$("toast").classList.remove("hidden");setTimeout(()=>$("toast").classList.add("hidden"),2300)}
-const routePaths={shop:"/",cart:"/cart",orders:"/orders",seller:"/seller",account:"/profile",admin:"/admin",messages:"/messages",notifications:"/notifications"};
+const routePaths={shop:"/",cart:"/cart",orders:"/orders",seller:"/seller",account:"/profile",admin:"/admin",messages:"/messages",notifications:"/notifications",vouches:"/vouch-shop"};
 function routeForView(view,subpage=""){if(view==="seller"&&subpage==="listings")return "/seller/listings";if(view==="seller"&&subpage==="new")return "/seller/listings/new";if(view==="admin"&&subpage)return "/admin/"+subpage;return routePaths[view]||"/"}
 function navigate(v,options={}){
   let subpage=options.subpage||"";
@@ -28,12 +28,12 @@ function navigate(v,options={}){
   const target=routeForView(v,subpage);
   if(!options.fromPop&&window.location.pathname!==target){const method=options.replace?"replaceState":"pushState";history[method]({view:v,subpage}, "", target)}
   currentView=v;
-  ["shop","cart","orders","seller","account","admin","messages","notifications"].forEach(x=>$(x+"View")?.classList.toggle("hidden",x!==v));
+  ["shop","cart","orders","seller","account","admin","messages","notifications","vouches"].forEach(x=>$(x+"View")?.classList.toggle("hidden",x!==v));
   document.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===v));
-  if(v==="messages")loadThreads();if(v==="notifications")refreshNotifications();if(v==="cart")renderCart();
+  if(v==="messages")loadThreads();if(v==="notifications")refreshNotifications();if(v==="cart")renderCart();if(v==="vouches")loadVouches();
   if(v==="orders"){renderOrders();loadServerOrders()}
   if(v==="seller"){renderSeller();loadServerOrders();if(subpage==="listings")sellerTab("listings",document.querySelector(".seller-tabs button:nth-child(2)"));if(subpage==="new")sellerTab("new",document.querySelector(".seller-tabs button:nth-child(3)"))}
-  if(v==="admin"){renderAdmin();loadServerOrders();if(subpage){const tabIndex={listings:1,orders:2,reviews:3,requests:4}[subpage];adminTab(subpage,document.querySelectorAll(".admin-tabs button")[tabIndex])}}
+  if(v==="admin"){renderAdmin();loadServerOrders();if(subpage){const tabIndex={listings:1,orders:2,vouches:3,requests:4}[subpage];adminTab(subpage,document.querySelectorAll(".admin-tabs button")[tabIndex])}}
   if(v==="account")renderAuth();
 }
 function navigateFromLocation(){
@@ -44,11 +44,12 @@ function navigateFromLocation(){
   else if(path==="/orders")navigate("orders",{fromPop:true});
   else if(path==="/messages")navigate("messages",{fromPop:true});
   else if(path==="/notifications")navigate("notifications",{fromPop:true});
+  else if(path==="/vouch-shop")navigate("vouches",{fromPop:true});
   else if(path==="/seller")navigate("seller",{fromPop:true});
   else if(path==="/seller/listings")navigate("seller",{fromPop:true,subpage:"listings"});
   else if(path==="/seller/listings/new")navigate("seller",{fromPop:true,subpage:"new"});
   else if(path==="/admin")navigate("admin",{fromPop:true});
-  else if(path.startsWith("/admin/")){const tab=path.slice(7);navigate("admin",{fromPop:true,subpage:["listings","orders","reviews","requests"].includes(tab)?tab:"overview"})}
+  else if(path.startsWith("/admin/")){const tab=path.slice(7);navigate("admin",{fromPop:true,subpage:["listings","orders","vouches","requests"].includes(tab)?tab:"overview"})}
   else navigate("shop",{fromPop:true});
 }
 window.addEventListener("popstate",navigateFromLocation);
@@ -117,18 +118,25 @@ function orderTimeline(status){
   if(progress[status]===undefined)return '<p class="muted">Order update: '+esc(status)+'</p>';
   return '<ol class="order-progress">'+steps.map((label,index)=>'<li class="'+(index<=progress[status]?"done":"")+'">'+label+'</li>').join("")+'</ol>';
 }
-function reviewControls(order){
+function vouchControls(order){
   if(!["Delivered","Completed"].includes(order.status))return "";
   return order.items.filter(item=>item.id!==null).map(item=>
-    '<details class="review-form"><summary>Review '+esc(item.name)+'</summary><div class="stack"><select class="field" aria-label="Star rating"><option value="5">5 stars</option><option value="4">4 stars</option><option value="3">3 stars</option><option value="2">2 stars</option><option value="1">1 star</option></select><textarea class="field" maxlength="1200" placeholder="Share your experience…"></textarea><button class="softbtn" onclick="submitReview(\''+esc(order.id)+'\','+Number(item.id)+',this)">Submit review</button></div></details>'
+    '<details class="vouch-form"><summary>Leave a vouch for '+esc(item.name)+'</summary><div class="stack"><textarea class="field" maxlength="1200" placeholder="Write your vouch…"></textarea><button class="softbtn" onclick="submitVouch(\''+esc(order.id)+'\','+Number(item.id)+',this)">Submit vouch ♡</button></div></details>'
   ).join("");
 }
-async function submitReview(orderId,listingId,button){
-  const box=button.closest(".review-form"),rating=Number(box.querySelector("select").value),body=box.querySelector("textarea").value.trim();
-  if(!body)return toast("Please write a short review first.");
-  try{await apiFetch("/api/reviews",{method:"POST",body:JSON.stringify({orderId,listingId,rating,body})});box.innerHTML='<p class="muted">Thank you. Your review is awaiting moderation. ♡</p>'}catch(e){toast(e.message)}
+async function submitVouch(orderId,listingId,button){
+  const box=button.closest(".vouch-form"),body=box.querySelector("textarea").value.trim();
+  if(!body)return toast("Please write your vouch first.");
+  try{await apiFetch("/api/vouches",{method:"POST",body:JSON.stringify({orderId,listingId,body})});box.innerHTML='<p class="muted">Your vouch is awaiting approval. ♡</p>'}catch(e){toast(e.message)}
 }
-function renderOrders(){$("orderList").innerHTML=orders.length?orders.map(o=>`<article class="ordercard"><div class="row"><b>${esc(o.id)}</b><span class="tag">${esc(o.status)}</span></div>${orderTimeline(o.status)}<small class="muted">${esc(fmtDate(o.date))} · Roblox: ${esc(o.roblox)}</small><p>${o.items.map(i=>esc(i.name)+(Number(i.quantity)>1?" × "+Number(i.quantity):"")).join(", ")}</p><div class="row"><span class="muted">${esc(o.payment)}</span><b class="price">${money(o.total)}</b></div>${o.note?`<small class="muted">Note: ${esc(o.note)}</small>`:""}${o.seller?`<small class="muted">Seller: ${esc(o.seller.name)} · ${esc(o.seller.contact||"Not provided")}</small>`:""}${o.sellerId?`<button class="softbtn" onclick="contactSeller(${Number(o.sellerId)})">Message seller ♡</button>`:""}${reviewControls(o)}${o.status==="Pending seller response"?`<div class="row"><span class="muted">Waiting for the seller</span><button class="softbtn" onclick="cancelOrder('${esc(o.id)}')">Cancel request</button></div>`:""}</article>`).join(""):'<div class="empty">No order requests yet. Browse the house collection to find your favorite!</div>'}
+function renderOrders(){$("orderList").innerHTML=orders.length?orders.map(o=>`<article class="ordercard"><div class="row"><b>${esc(o.id)}</b><span class="tag">${esc(o.status)}</span></div>${orderTimeline(o.status)}<small class="muted">${esc(fmtDate(o.date))} · Roblox: ${esc(o.roblox)}</small><p>${o.items.map(i=>esc(i.name)+(Number(i.quantity)>1?" × "+Number(i.quantity):"")).join(", ")}</p><div class="row"><span class="muted">${esc(o.payment)}</span><b class="price">${money(o.total)}</b></div>${o.note?`<small class="muted">Note: ${esc(o.note)}</small>`:""}${o.seller?`<small class="muted">Seller: ${esc(o.seller.name)} · ${esc(o.seller.contact||"Not provided")}</small>`:""}${o.sellerId?`<button class="softbtn" onclick="contactSeller(${Number(o.sellerId)})">Message seller ♡</button>`:""}${vouchControls(o)}${o.status==="Pending seller response"?`<div class="row"><span class="muted">Waiting for the seller</span><button class="softbtn" onclick="cancelOrder('${esc(o.id)}')">Cancel request</button></div>`:""}</article>`).join(""):'<div class="empty">No order requests yet. Browse the house collection to find your favorite!</div>'}
+
+async function loadVouches(){
+  const panel=$("vouchList");if(!panel)return;
+  panel.innerHTML='<div class="empty">Loading vouches…</div>';
+  try{const data=await apiFetch("/api/vouches");panel.innerHTML=data.vouches.length?data.vouches.map(v=>'<article class="vouch-card"><div class="vouch-mark">“</div><p>'+esc(v.body)+'</p><div class="vouch-meta"><b>'+esc(v.name)+'</b><span>'+esc(v.listingName||"Kalista Houses purchase")+'</span><small>'+esc(fmtDate(v.date))+'</small></div></article>').join(""):'<div class="empty">No approved vouches yet. Your words could be the first ♡</div>'}
+  catch(e){panel.innerHTML='<div class="empty">'+esc(e.message)+'</div>'}
+}
 
 async function loadAdminOverview(){
   const panel=$("adminInsights");
@@ -137,20 +145,20 @@ async function loadAdminOverview(){
     const data=await apiFetch("/api/admin/overview");
     const activity=(data.activity||[]).slice(0,12);
     panel.innerHTML='<div class="admin-metric-grid">'+Object.entries(data.stats||{}).map(([k,v])=>'<div class="admin-metric"><span>'+esc(k.replace(/[A-Z]/g,' $&'))+'</span><b>'+Number(v||0).toLocaleString()+'</b></div>').join("")+'</div><h4>Recent activity</h4>'+(activity.length?activity.map(x=>'<div class="admin-activity"><span>'+esc(String(x.action||"").replace(/[._]/g," "))+' · '+esc(x.detail||"")+'</span><small>'+esc(fmtDate(x.date))+'</small></div>').join(""):'<p class="muted">No recent activity yet.</p>');
-    const reviews=data.reviews||[];
-    const reviewPanel=$("adminReviews");
-    if(reviewPanel)reviewPanel.innerHTML=reviews.length?reviews.map(r=>'<article class="admin-record"><div><b>'+("★".repeat(Number(r.rating)||0))+' · Review #'+Number(r.id)+'</b><span class="tag">'+esc(r.status)+'</span></div><p>'+esc(r.body)+'</p><small class="muted">Order '+esc(r.orderId)+' · Listing #'+Number(r.listingId)+' · '+esc(fmtDate(r.date))+'</small><div class="row"><button class="softbtn" onclick="moderateReview('+Number(r.id)+',\'approved\')">Approve</button><button class="danger" onclick="moderateReview('+Number(r.id)+',\'rejected\')">Reject</button></div></article>').join(""):'<p class="muted">No customer reviews have been submitted.</p>';
+    const vouches=data.vouches||[];
+    const vouchPanel=$("adminVouches");
+    if(vouchPanel)vouchPanel.innerHTML=vouches.length?vouches.map(v=>'<article class="admin-record"><div><b>Vouch #'+Number(v.id)+' · '+esc(v.buyer||"Customer")+'</b><span class="tag">'+esc(v.status)+'</span></div><p>'+esc(v.body)+'</p><small class="muted">House: '+esc(v.listingName||("Listing #"+Number(v.listingId)))+' · Order '+esc(v.orderId)+' · '+esc(fmtDate(v.date))+'</small><div class="row"><button class="softbtn" onclick="moderateVouch('+Number(v.id)+',\'approved\')">Approve</button><button class="danger" onclick="moderateVouch('+Number(v.id)+',\'rejected\')">Reject</button></div></article>').join(""):'<p class="muted">No vouches have been submitted yet.</p>';
     const requests=data.customRequests||[];
     const requestPanel=$("adminRequests");
     if(requestPanel)requestPanel.innerHTML=requests.length?requests.map(r=>'<article class="admin-record"><div><b>Request #'+Number(r.id)+' · '+esc(r.buyer)+'</b><strong>'+money(r.budget)+'</strong></div><p><b>'+esc(r.type)+' / '+esc(r.theme)+'</b></p><p>'+esc(r.description)+'</p><small class="muted">'+esc(r.email)+' · '+esc(r.contactMethod)+' · '+esc(fmtDate(r.date))+'</small><button class="softbtn" onclick="contactSeller('+Number(r.buyerId)+')">Message buyer</button></article>').join(""):'<p class="muted">No custom requests yet.</p>';
   }catch(e){panel.innerHTML='<p class="muted">'+esc(e.message)+'</p>'}
 }
-async function moderateReview(id,status){
-  try{await apiFetch("/api/admin/reviews/"+id,{method:"PATCH",body:JSON.stringify({status})});toast("Review "+status);loadAdminOverview()}
+async function moderateVouch(id,status){
+  try{await apiFetch("/api/admin/vouches/"+id,{method:"PATCH",body:JSON.stringify({status})});toast("Vouch "+status);loadAdminOverview()}
   catch(e){toast(e.message)}
 }
 function renderAdmin(){loadAdminOverview();$("stats").innerHTML=`<div class="stat">House listings<strong>${houses.length}</strong></div><div class="stat">Order requests<strong>${orders.length}</strong></div><div class="stat">Pending orders<strong>${orders.filter(o=>["Pending seller response","Accepted","Awaiting payment","Payment confirmed","Handoff scheduled"].includes(o.status)).length}</strong></div>`;$("inventory").innerHTML=houses.map(h=>`<div class="row" style="padding:10px 0;border-bottom:1px solid var(--line)"><span><b>${esc(h.name)}</b><small class="muted"> · ${money(h.price)} · ${h.images?.length||0} photos</small></span><button class="softbtn" onclick="editSellerHouse(${h.id})">Edit</button><button class="danger" onclick="deleteHouse(${h.id})">Delete</button></div>`).join("")||'<p class="muted">No listings yet.</p>';$("adminOrders").innerHTML=orders.length?`<table><thead><tr><th>Order / Buyer</th><th>House(s)</th><th>Total</th><th>Status</th></tr></thead><tbody>${orders.map(o=>`<tr><td>${o.id}<br>${esc(o.roblox)}</td><td>${o.items.map(i=>esc(i.name)+(Number(i.quantity)>1?" × "+Number(i.quantity):"")).join(", ")}</td><td>${money(o.total)}</td><td><select class="field" onchange="setStatus('${o.id}',this.value)">${orderStatuses.map(s=>`<option ${o.status===s?'selected':''}>${esc(s)}</option>`).join("")}</select></td></tr>`).join("")}</tbody></table>`:'<div class="empty">No order requests yet.</div>'}
-function adminTab(which,b){document.querySelectorAll(".admin-tabs button").forEach(x=>x.classList.remove("active"));if(b)b.classList.add("active");["overview","listings","orders","reviews","requests"].forEach(x=>$(x+"Tab")?.classList.toggle("hidden",x!==which))}
+function adminTab(which,b){document.querySelectorAll(".admin-tabs button").forEach(x=>x.classList.remove("active"));if(b)b.classList.add("active");["overview","listings","orders","vouches","requests"].forEach(x=>$(x+"Tab")?.classList.toggle("hidden",x!==which))}
 function sellerTab(which,b){document.querySelectorAll(".seller-tabs button").forEach(x=>x.classList.remove("active"));if(b)b.classList.add("active");$("sellerOrdersTab").classList.toggle("hidden",which!=="orders");$("sellerListingsTab").classList.toggle("hidden",which!=="listings");$("sellerNewTab").classList.toggle("hidden",which!=="new");if(which==="listings")renderSellerInventory()}
 const orderStatuses=["Pending seller response","Accepted","Awaiting payment","Payment confirmed","Handoff scheduled","Delivered","Completed","Declined","Cancelled","Disputed","Refunded"];
 function renderSeller(){let pending=orders.filter(o=>["Pending seller response","Accepted","Awaiting payment","Payment confirmed","Handoff scheduled"].includes(o.status)).length;$("sellerOrderCount").textContent=`${orders.length} order${orders.length===1?"":"s"} · ${pending} active`;renderSellerInventory();$("sellerOrders").innerHTML=orders.length?orders.map(o=>`<article class="panel ordercard"><div class="row"><div><div class="eyebrow">${esc(o.id)}</div><h3 style="margin:3px 0;font:700 22px 'Baloo 2',sans-serif">${o.items.map(i=>esc(i.name)+(Number(i.quantity)>1?" × "+Number(i.quantity):"")).join(", ")}</h3></div><b class="price">${money(o.total)}</b></div><div class="sellerdetails"><span><b>Buyer</b> ${esc(o.roblox)}</span><span><b>Contact</b> ${esc(o.contact||"Not provided")}</span><span><b>Payment</b> ${esc(o.payment)}</span><span><b>Placed</b> ${esc(fmtDate(o.date))}</span></div>${o.note?`<div class="notice"><b>Buyer note:</b> ${esc(o.note)}</div>`:""}<label>Order status<select class="field" onchange="setStatus('${esc(o.id)}',this.value)">${orderStatuses.map(s=>`<option ${o.status===s?'selected':''}>${esc(s)}</option>`).join("")}</select></label></article>`).join(""):'<div class="empty">No orders yet. New buyer requests will appear here.</div>'}
