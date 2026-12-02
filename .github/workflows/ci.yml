@@ -36,7 +36,5 @@ jobs:
           for file in lib/*.js scripts/*.js test/*.js; do node --check "$file"; done
       - name: Install browser test runner
         run: npm install --no-save --ignore-scripts playwright@1.56.1
-      - name: Install Chromium
-        run: npx playwright install chromium
       - name: Run mobile checkout browser tests
         run: npm run test:e2e
