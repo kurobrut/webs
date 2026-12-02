@@ -29,6 +29,7 @@ function navigate(v,options={}){
   const target=routeForView(v,subpage);
   if(!options.fromPop&&window.location.pathname!==target){const method=options.replace?"replaceState":"pushState";history[method]({view:v,subpage}, "", target)}
   currentView=v;
+  if(v==="messages")$("messagesView")?.classList.remove("conversation-open");
   ["shop","vouches","cart","orders","seller","account","admin","messages","notifications"].forEach(x=>$(x+"View")?.classList.toggle("hidden",x!==v));
   document.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===v));
   if(v==="messages")loadThreads();if(v==="vouches")loadVouches();if(v==="notifications")refreshNotifications();if(v==="cart")renderCart();
@@ -91,7 +92,7 @@ function renderFeatured(){
 function renderHouses(){
   renderHero();renderCategories();renderFeatured();
   const q=$("search").value.trim().toLowerCase();
-  let arr=houses.filter(h=>(filter==="All"||h.type===filter)&&(!$("themeFilter")?.value||h.theme===$("themeFilter").value)&&Number(h.price)>=Number($("minPrice")?.value||0)&&(!Number($("maxPrice")?.value||0)||Number(h.price)<=Number($("maxPrice").value))&&(h.name+" "+h.theme+" "+h.type+" "+h.desc).toLowerCase().includes(q));
+  let arr=houses.filter(h=>(filter==="All"||h.type===filter)&&(!$("themeFilter")?.value||h.theme===$("themeFilter").value)&&(h.name+" "+h.theme+" "+h.type+" "+h.desc).toLowerCase().includes(q));
   const sort=$("sort").value;
   if(sort==="low")arr.sort((a,b)=>Number(a.price)-Number(b.price));
   if(sort==="high")arr.sort((a,b)=>Number(b.price)-Number(a.price));
@@ -350,8 +351,10 @@ async function loadChat(id,force=false){
 function contactSeller(id){if(!currentUser){toast("Please sign in to contact the seller");navigate("account");return}navigate("messages");openThread(Number(id))}
 async function openThread(id){
   activePartner=id;
+  if(window.matchMedia("(max-width: 760px)").matches)$("messagesView")?.classList.add("conversation-open");
   try{await loadChat(id,true);loadThreads();refreshNotifications()}catch(e){toast(e.message)}
 }
+$("messageBack")?.addEventListener("click",()=>{$("messagesView")?.classList.remove("conversation-open");activePartner=null});
 let pendingChatPhoto="";
 $("chatPhoto")?.addEventListener("change",async e=>{
   const file=e.target.files?.[0];if(!file){pendingChatPhoto="";$("chatPhotoPreview").classList.add("hidden");return}
