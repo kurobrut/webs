@@ -238,7 +238,8 @@ async function loadAdminOverview(){
     const data=await apiFetch("/api/admin/overview");
     const activity=(data.activity||[]).slice(0,12);
     panel.innerHTML='<div class="admin-metric-grid">'+Object.entries(data.stats||{}).map(([k,v])=>'<div class="admin-metric"><span>'+esc(k.replace(/[A-Z]/g,' $&'))+'</span><b>'+(k==='revenue'?money(v):Number(v||0).toLocaleString())+'</b></div>').join("")+'</div><h4>Recent activity</h4>'+(activity.length?activity.map(x=>'<div class="admin-activity"><span>'+esc(String(x.action||"").replace(/[._]/g," "))+' · '+esc(x.detail||"")+'</span><small>'+esc(fmtDate(x.date))+'</small></div>').join(""):'<p class="muted">No recent activity yet.</p>');
-    if(data.bestSelling){panel.innerHTML+='<div class="best-seller-metric"><b>Best-selling house</b><span>'+esc(data.bestSelling.name)+'</span><small>'+Number(data.bestSelling.sold)+' sold in completed orders</small></div>';}else{panel.innerHTML+='<div class="best-seller-metric"><b>Best-selling house</b><span>Not enough completed sales yet</span></div>';}\n    const reviews=data.reviews||[];
+    if(data.bestSelling){panel.innerHTML+='<div class="best-seller-metric"><b>Best-selling house</b><span>'+esc(data.bestSelling.name)+'</span><small>'+Number(data.bestSelling.sold)+' sold in completed orders</small></div>';}else{panel.innerHTML+='<div class="best-seller-metric"><b>Best-selling house</b><span>Not enough completed sales yet</span></div>';}
+    const reviews=data.reviews||[];
     const reviewPanel=$("adminVouches");
     if(reviewPanel)reviewPanel.innerHTML=reviews.length?reviews.map(r=>'<article class="admin-record"><div><b>♡ Vouch #'+Number(r.id)+'</b><span class="tag">'+(r.status==='rejected'?'Rejected':'Published')+'</span></div><p>'+esc(r.body)+'</p><small class="muted">Order '+esc(r.orderId)+' · Listing #'+Number(r.listingId)+' · '+esc(fmtDate(r.date))+'</small><div class="row" style="justify-content:flex-end"><button class="danger" type="button" onclick="deleteVouch('+Number(r.id)+')">Delete vouch</button></div></article>').join(''):'<p class="muted">No customer vouches have been submitted yet.</p>';
     const requests=data.customRequests||[];
@@ -457,7 +458,9 @@ async function loadChat(id,force=false){
   if(activePartner!==id)return;
   $("chatTitle").textContent=data.partner.name;const chatHead=$("chatTitle")?.parentElement;if(chatHead){let avatar=chatHead.querySelector(".chat-partner-avatar");if(!avatar){avatar=document.createElement("img");avatar.className="chat-partner-avatar";avatar.alt="";$("chatTitle").before(avatar)}avatar.src=data.partner.avatar||"";avatar.classList.toggle("hidden",!data.partner.avatar)}$("chatSubtitle").textContent=data.partner.role+" · "+presenceText(data.partner.online,data.partner.lastSeenAt);
   const log=$("chatLog"),nearBottom=log.scrollHeight-log.scrollTop-log.clientHeight<60;
-  log.innerHTML=data.messages.length?data.messages.map(m=>{const raw=String(m.body||"");if(raw.startsWith("KH_IMAGE:")){const parts=raw.slice(9).split("\n");const src=parts.shift()||"";const caption=parts.join("\n");return `<div class="bubble ${m.mine?"mine":"theirs"}">${m.mine?"":(m.avatar?`<img class="message-sender-avatar" src="${esc(m.avatar)}" alt="">`:"")}<img class="chat-message-image" src="${esc(src)}" alt="Photo attachment" loading="lazy">${caption?`<div>${esc(caption)}</div>`:""}<small>${esc(fmtDate(m.date))}</small></div>`}return `<div class="bubble ${m.mine?"mine":"theirs"}">${m.mine?"":(m.avatar?`<img class="message-sender-avatar" src="${esc(m.avatar)}" alt="">`:"")}${esc(raw)}<small>${esc(fmtDate(m.date))}</small></div>`}).join(""):'<div class="chat-empty"><span>♡</span><b>Say hello!</b><p>This is the beginning of your conversation.</p></div>';
+  log.innerHTML=data.messages.length?data.messages.map(m=>{const raw=String(m.body||"");if(raw.startsWith("KH_IMAGE:")){const parts=raw.slice(9).split("
+");const src=parts.shift()||"";const caption=parts.join("
+");return `<div class="bubble ${m.mine?"mine":"theirs"}">${m.mine?"":(m.avatar?`<img class="message-sender-avatar" src="${esc(m.avatar)}" alt="">`:"")}<img class="chat-message-image" src="${esc(src)}" alt="Photo attachment" loading="lazy">${caption?`<div>${esc(caption)}</div>`:""}<small>${esc(fmtDate(m.date))}</small></div>`}return `<div class="bubble ${m.mine?"mine":"theirs"}">${m.mine?"":(m.avatar?`<img class="message-sender-avatar" src="${esc(m.avatar)}" alt="">`:"")}${esc(raw)}<small>${esc(fmtDate(m.date))}</small></div>`}).join(""):'<div class="chat-empty"><span>♡</span><b>Say hello!</b><p>This is the beginning of your conversation.</p></div>';
   if(force||nearBottom)log.scrollTop=log.scrollHeight;
 }
 function contactSeller(id){if(!currentUser){toast("Please sign in to contact the seller");navigate("account");return}navigate("messages");openThread(Number(id))}
@@ -501,7 +504,8 @@ $("chatForm").addEventListener("submit",async e=>{
   const input=$("chatInput"),sendButton=$("chatForm").querySelector('button[type="submit"]'),caption=input.value.trim();
   if(!activePartner)return toast("Pick someone to talk to first");
   if(!caption&&!pendingChatPhoto)return;
-  const body=pendingChatPhoto?"KH_IMAGE:"+pendingChatPhoto+(caption?"\n"+caption:""):caption;
+  const body=pendingChatPhoto?"KH_IMAGE:"+pendingChatPhoto+(caption?"
+"+caption:""):caption;
   try{sendButton.disabled=true;sendButton.textContent="Sending…";await apiFetch("/api/messages",{method:"POST",body:JSON.stringify({recipientId:activePartner,body})});input.value="";$("chatPhoto").value="";pendingChatPhoto="";$("chatPhotoPreview").classList.add("hidden");$("chatPhotoPreview").innerHTML="";await loadChat(activePartner,true);await loadThreads()}catch(err){toast(err.message)}finally{sendButton.disabled=false;sendButton.textContent="Send ♡"}
 });
 // Keep alerts and an open conversation fresh without reloading the page.
