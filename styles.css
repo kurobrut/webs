@@ -1144,3 +1144,28 @@ button:disabled{opacity:.55;cursor:not-allowed;transform:none!important}
   #listingSection .housebody h3{font-size:14px}
   #listingSection .houseactions button{font-size:8px}
 }
+
+
+/* Announcements page and admin composer */
+.announcement-list{display:grid;gap:14px;max-width:900px;margin:0 auto}
+.announcement-card{padding:22px 24px;border:1px solid #efdce5;border-radius:20px;background:linear-gradient(145deg,#fff 0%,#fff8fb 100%);box-shadow:0 5px 18px rgba(108,36,64,.055)}
+.announcement-card.is-pinned{border-color:#d9a8bd;box-shadow:0 7px 22px rgba(165,79,119,.1)}
+.announcement-card-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.announcement-category,.announcement-pin{display:inline-flex;align-items:center;padding:5px 10px;border-radius:999px;background:#f8e7ef;color:#984b70;font-size:11px;font-weight:700}
+.announcement-pin{background:#f2eafb;color:#7954a2}
+.announcement-card h3{margin:0 0 8px;font:700 24px/1.2 'Baloo 2',sans-serif;color:var(--ink)}
+.announcement-body,.announcement-admin-body{margin:0;color:var(--muted);line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
+.announcement-meta{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:16px;padding-top:12px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+.announcement-admin-record{display:grid;gap:10px}
+.announcement-admin-record>div:first-child{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#announcementForm{max-width:850px;margin:12px 0 24px;padding:18px;border:1px solid var(--line);border-radius:18px;background:var(--soft)}
+#announcementForm .checkline{display:flex;align-items:center;gap:7px;font-size:13px}
+#announcementForm textarea{min-height:130px;resize:vertical}
+@media(max-width:600px){
+ .announcement-list{gap:10px}
+ .announcement-card{padding:17px;border-radius:16px}
+ .announcement-card h3{font-size:21px}
+ .announcement-body{font-size:13px;line-height:1.65}
+ .announcement-meta{font-size:10px}
+ #announcementForm{padding:13px}
+}
