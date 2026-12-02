@@ -9,7 +9,7 @@
 - Registration, failed login attempts, and messaging use database-backed rate limits. Rate-limit increments are atomic across serverless instances and old buckets are periodically removed.
 - Seller ownership and administrator permissions are enforced by API handlers, not only by hidden dashboard controls.
 - Listing images are restricted to supported raster formats and checked against their file signatures.
-- Production responses include HSTS, anti-framing, MIME-sniffing and cross-origin isolation headers.
+- Production responses include HSTS, anti-framing, MIME-sniffing and cross-origin opener policy headers.
 
 ## Required Vercel environment variables
 
