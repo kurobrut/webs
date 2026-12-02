@@ -30,6 +30,7 @@ function navigate(v,options={}){
   if(!options.fromPop&&window.location.pathname!==target){const method=options.replace?"replaceState":"pushState";history[method]({view:v,subpage}, "", target)}
   currentView=v;
   if(v==="messages")$("messagesView")?.classList.remove("conversation-open");
+  document.body.classList.remove("mobile-chat-open");
   ["shop","vouches","cart","orders","seller","account","admin","messages","notifications"].forEach(x=>$(x+"View")?.classList.toggle("hidden",x!==v));
   document.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===v));
   if(v==="messages")loadThreads();if(v==="vouches")loadVouches();if(v==="notifications")refreshNotifications();if(v==="cart")renderCart();
@@ -357,6 +358,7 @@ function closeMobileConversation(){
   const view=$("messagesView");
   if(!view)return;
   view.classList.remove("conversation-open");
+  document.body.classList.remove("mobile-chat-open");
   const selected=view.querySelector(".threadbtn.active");
   if(selected)selected.focus({preventScroll:true});
 }
@@ -365,11 +367,11 @@ async function openThread(id){
   if(!Number.isSafeInteger(partner)||partner<=0)return;
   activePartner=partner;
   const view=$("messagesView");
-  if(window.matchMedia("(max-width: 760px)").matches)view?.classList.add("conversation-open");
-  else view?.classList.remove("conversation-open");
+  if(window.matchMedia("(max-width: 760px)").matches){view?.classList.add("conversation-open");document.body.classList.add("mobile-chat-open")}
+  else{view?.classList.remove("conversation-open");document.body.classList.remove("mobile-chat-open")}
   renderThreadLists();
   try{await loadChat(partner,true);loadThreads();refreshNotifications()}
-  catch(e){if(window.matchMedia("(max-width: 760px)").matches)view?.classList.remove("conversation-open");toast(e.message)}
+  catch(e){if(window.matchMedia("(max-width: 760px)").matches){view?.classList.remove("conversation-open");document.body.classList.remove("mobile-chat-open")}toast(e.message)}
 }
 let pendingChatPhoto="";
 $("chatPhoto")?.addEventListener("change",async e=>{
