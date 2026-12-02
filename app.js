@@ -146,7 +146,7 @@ document.addEventListener("click",e=>{const card=e.target.closest("[data-categor
 function renderFeatured(){
   const el=$("featuredGrid");if(!el)return;
   let picks=houses.filter(h=>h.featured).slice(0,4);if(!picks.length)picks=houses.slice(0,4);
-  el.innerHTML=picks.map(h=>'<article class="featured-card"><button class="featured-cover" onclick="openGallery('+Number(h.id)+')">'+(h.images?.[0]?'<img src="'+esc(h.images[0])+'" alt="'+esc(h.name)+'">':'<span>⌂</span>')+'</button><button class="featured-heart" onclick="toggleWishlist('+Number(h.id)+')" aria-label="Save '+esc(h.name)+'">♡</button><div class="featured-info"><b>'+esc(h.name)+'</b><strong>'+money(h.price)+'</strong></div></article>').join("")||'<div class="category-empty">No houses listed yet.</div>';
+  el.innerHTML=picks.map(h=>'<article class="featured-card"><button class="featured-cover" onclick="openHouseDetails('+Number(h.id)+')">'+(h.images?.[0]?'<img src="'+esc(h.images[0])+'" alt="'+esc(h.name)+'">':'<span>⌂</span>')+'</button><button class="featured-heart" onclick="toggleWishlist('+Number(h.id)+')" aria-label="Save '+esc(h.name)+'">♡</button><div class="featured-info"><b>'+esc(h.name)+'</b><strong>'+money(h.price)+'</strong></div></article>').join("")||'<div class="category-empty">No houses listed yet.</div>';
 }
 function renderHouses(){
   renderHero();renderCategories();renderFeatured();renderRecentShelf();
