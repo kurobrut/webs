@@ -521,3 +521,61 @@ button:disabled{opacity:.55;cursor:not-allowed;transform:none!important}
 .store-assurance b{font-size:12px;color:#594653}
 .store-assurance small{font-size:11px;line-height:1.45;color:#887985}
 @media(max-width:760px){.store-assurance{grid-template-columns:1fr;gap:8px;margin:16px 0 0}.store-assurance article{padding:12px 14px}}
+
+
+/* Shop category buttons — center their content consistently */
+.category-card{
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  width:100%;
+  text-align:center;
+}
+.category-copy{
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+  width:100%;
+  min-height:112px;
+  padding:14px 48px;
+  text-align:center;
+}
+.category-copy .category-icon{
+  margin:0 auto;
+}
+.category-copy>div{
+  display:grid;
+  justify-items:center;
+  align-content:center;
+  flex:none;
+  width:100%;
+  min-width:0;
+  text-align:center;
+}
+.category-copy b{
+  width:100%;
+  text-align:center;
+}
+.category-copy small{
+  text-align:center;
+}
+.category-copy .category-arrow{
+  position:absolute;
+  right:12px;
+  top:50%;
+  transform:translateY(-50%);
+  flex:none;
+}
+@media(max-width:620px){
+  .category-copy{
+    min-height:96px;
+    padding:10px 38px;
+    gap:5px;
+  }
+  .category-copy .category-arrow{
+    right:8px;
+  }
+}
