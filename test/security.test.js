@@ -46,7 +46,7 @@ test('read-only requests do not require a write Origin header', () => {
 
 test('signed sessions require a valid id, session version and future expiry', () => {
   const valid = u.sign({ id: 12, sv: 3, exp: Math.floor(Date.now() / 1000) + 60 });
-  assert.deepEqual(u.verify(valid), { id: 12, sv: 3, exp: assert.anything });
+  const decoded = u.verify(valid);\n  assert.equal(decoded.id, 12);\n  assert.equal(decoded.sv, 3);\n  assert.ok(decoded.exp > Math.floor(Date.now() / 1000));
   assert.equal(u.verify(valid + 'x'), null);
   assert.equal(u.verify('not-a-session'), null);
   assert.equal(u.verify(u.sign({ id: 0, sv: 0, exp: Math.floor(Date.now() / 1000) + 60 })), null);
