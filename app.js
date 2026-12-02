@@ -320,7 +320,7 @@ async function loadChat(id,force=false){
   if(activePartner!==id)return;
   $("chatTitle").textContent=data.partner.name;$("chatSubtitle").textContent=`${data.partner.role} · Private conversation`;
   const log=$("chatLog"),nearBottom=log.scrollHeight-log.scrollTop-log.clientHeight<60;
-  log.innerHTML=data.messages.length?data.messages.map(m=>{const raw=String(m.body||"");if(raw.startsWith("KH_IMAGE:")){const parts=raw.slice(9).split("\\n");const src=parts.shift()||"";const caption=parts.join("\\n");return `<div class="bubble ${m.mine?"mine":"theirs"}"><img class="chat-message-image" src="${esc(src)}" alt="Photo attachment" loading="lazy">${caption?`<div>${esc(caption)}</div>`:""}<small>${esc(fmtDate(m.date))}</small></div>`}return `<div class="bubble ${m.mine?"mine":"theirs"}">${esc(raw)}<small>${esc(fmtDate(m.date))}</small></div>`}).join(""):'<div class="chat-empty"><span>♡</span><b>Say hello!</b><p>This is the beginning of your conversation.</p></div>';
+  log.innerHTML=data.messages.length?data.messages.map(m=>{const raw=String(m.body||"");if(raw.startsWith("KH_IMAGE:")){const parts=raw.slice(9).split("\n");const src=parts.shift()||"";const caption=parts.join("\\n");return `<div class="bubble ${m.mine?"mine":"theirs"}"><img class="chat-message-image" src="${esc(src)}" alt="Photo attachment" loading="lazy">${caption?`<div>${esc(caption)}</div>`:""}<small>${esc(fmtDate(m.date))}</small></div>`}return `<div class="bubble ${m.mine?"mine":"theirs"}">${esc(raw)}<small>${esc(fmtDate(m.date))}</small></div>`}).join(""):'<div class="chat-empty"><span>♡</span><b>Say hello!</b><p>This is the beginning of your conversation.</p></div>';
   if(force||nearBottom)log.scrollTop=log.scrollHeight;
 }
 function contactSeller(id){if(!currentUser){toast("Please sign in to contact the seller");navigate("account");return}navigate("messages");openThread(Number(id))}
@@ -349,7 +349,7 @@ $("chatForm").addEventListener("submit",async e=>{
   const input=$("chatInput"),sendButton=$("chatForm").querySelector('button[type="submit"]'),caption=input.value.trim();
   if(!activePartner)return toast("Pick someone to talk to first");
   if(!caption&&!pendingChatPhoto)return;
-  const body=pendingChatPhoto?"KH_IMAGE:"+pendingChatPhoto+(caption?"\\n"+caption:""):caption;
+  const body=pendingChatPhoto?"KH_IMAGE:"+pendingChatPhoto+(caption?"\n"+caption:""):caption;
   try{sendButton.disabled=true;sendButton.textContent="Sending…";await apiFetch("/api/messages",{method:"POST",body:JSON.stringify({recipientId:activePartner,body})});input.value="";$("chatPhoto").value="";pendingChatPhoto="";$("chatPhotoPreview").classList.add("hidden");$("chatPhotoPreview").innerHTML="";await loadChat(activePartner,true);await loadThreads()}catch(err){toast(err.message)}finally{sendButton.disabled=false;sendButton.textContent="Send ♡"}
 });
 // Keep alerts and an open conversation fresh without reloading the page.
