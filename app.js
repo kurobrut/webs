@@ -22,7 +22,7 @@ let placingOrder=false,orderKey=null;
 const fmtDate=s=>{try{return new Intl.DateTimeFormat(undefined,{dateStyle:"medium",timeStyle:"short"}).format(new Date(s))}catch{return String(s??"")}};
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function toast(t){$("toast").textContent=t;$("toast").classList.remove("hidden");setTimeout(()=>$("toast").classList.add("hidden"),2300)}
-const routePaths={shop:"/",vouches:"/vouches",cart:"/cart",orders:"/orders",seller:"/seller",account:"/profile",admin:"/admin",messages:"/messages",notifications:"/notifications"};
+const routePaths={shop:"/",announcements:"/announcements",vouches:"/vouches",cart:"/cart",orders:"/orders",seller:"/seller",account:"/profile",admin:"/admin",messages:"/messages",notifications:"/notifications"};
 function routeForView(view,subpage=""){if(view==="seller"&&subpage==="listings")return "/seller/listings";if(view==="seller"&&subpage==="new")return "/seller/listings/new";if(view==="admin"&&subpage)return "/admin/"+subpage;return routePaths[view]||"/"}
 function navigate(v,options={}){
   let subpage=options.subpage||"";
@@ -36,17 +36,18 @@ function navigate(v,options={}){
   currentView=v;
   if(v==="messages")$("messagesView")?.classList.remove("conversation-open");
   document.body.classList.remove("mobile-chat-open");
-  ["shop","vouches","cart","orders","seller","account","admin","messages","notifications"].forEach(x=>$(x+"View")?.classList.toggle("hidden",x!==v));
+  ["shop","announcements","vouches","cart","orders","seller","account","admin","messages","notifications"].forEach(x=>$(x+"View")?.classList.toggle("hidden",x!==v));
   document.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===v));
-  if(v==="messages")loadThreads();if(v==="vouches")loadVouches();if(v==="notifications")refreshNotifications();if(v==="cart")renderCart();
+  if(v==="messages")loadThreads();if(v==="announcements")loadAnnouncements();if(v==="vouches")loadVouches();if(v==="notifications")refreshNotifications();if(v==="cart")renderCart();
   if(v==="orders"){renderOrders();loadServerOrders()}
   if(v==="seller"){renderSeller();loadServerOrders();if(subpage==="listings")sellerTab("listings",document.querySelector(".seller-tabs button:nth-child(3)"));if(subpage==="new")sellerTab("new",document.querySelector(".seller-tabs button:nth-child(3)"))}
-  if(v==="admin"){renderAdmin();loadServerOrders();if(subpage){const tabIndex={listings:1,orders:2,vouches:3,requests:4}[subpage];adminTab(subpage,document.querySelectorAll(".admin-tabs button")[tabIndex])}}
+  if(v==="admin"){renderAdmin();loadServerOrders();if(subpage){const tabIndex={listings:1,orders:2,vouches:3,announcements:4,requests:5}[subpage];adminTab(subpage,document.querySelectorAll(".admin-tabs button")[tabIndex])}}
   if(v==="account")renderAuth();
 }
 function navigateFromLocation(){
   const path=window.location.pathname.replace(/\/+$/,"")||"/";
-  if(path==="/houses"){navigate("shop",{fromPop:true});$("listingSection")?.scrollIntoView()}
+  if(path==="/announcements")navigate("announcements",{fromPop:true});
+  else if(path==="/houses"){navigate("shop",{fromPop:true});$("listingSection")?.scrollIntoView()}
   else if(path==="/profile")navigate("account",{fromPop:true});
   else if(path==="/cart")navigate("cart",{fromPop:true});
   else if(path==="/orders")navigate("orders",{fromPop:true});
@@ -57,7 +58,7 @@ function navigateFromLocation(){
   else if(path==="/seller/listings")navigate("seller",{fromPop:true,subpage:"listings"});
   else if(path==="/seller/listings/new")navigate("seller",{fromPop:true,subpage:"new"});
   else if(path==="/admin")navigate("admin",{fromPop:true});
-  else if(path.startsWith("/admin/")){const tab=path.slice(7);navigate("admin",{fromPop:true,subpage:["listings","orders","vouches","requests"].includes(tab)?tab:"overview"})}
+  else if(path.startsWith("/admin/")){const tab=path.slice(7);navigate("admin",{fromPop:true,subpage:["listings","orders","vouches","announcements","requests"].includes(tab)?tab:"overview"})}
   else navigate("shop",{fromPop:true});
 }
 window.addEventListener("popstate",navigateFromLocation);
@@ -195,12 +196,55 @@ async function loadAdminOverview(){
     if(requestPanel)requestPanel.innerHTML=requests.length?requests.map(r=>'<article class="admin-record"><div><b>Request #'+Number(r.id)+' · '+esc(r.buyer)+'</b><strong>'+money(r.budget)+'</strong></div><p><b>'+esc(r.type)+' / '+esc(r.theme)+'</b></p><p>'+esc(r.description)+'</p><small class="muted">'+esc(r.email)+' · '+esc(r.contactMethod)+' · '+esc(fmtDate(r.date))+'</small><button class="softbtn" onclick="contactSeller('+Number(r.buyerId)+')">Message buyer</button></article>').join(""):'<p class="muted">No custom requests yet.</p>';
   }catch(e){panel.innerHTML='<p class="muted">'+esc(e.message)+'</p>'}
 }
+
+function announcementCard(a){
+ const category=esc(a.category||"Update");
+ return '<article class="announcement-card '+(a.pinned?'is-pinned':'')+'"><div class="announcement-card-top"><span class="announcement-category">'+category+'</span>'+(a.pinned?'<span class="announcement-pin">✦ Pinned</span>':'')+'</div><h3>'+esc(a.title)+'</h3><p class="announcement-body">'+esc(a.body)+'</p><div class="announcement-meta"><span>By '+esc(a.author||"Kalista Houses")+'</span><time>'+esc(fmtDate(a.date))+'</time></div></article>';
+}
+async function loadAnnouncements(){
+ const panel=$("announcementList");if(!panel)return;
+ try{const data=await apiFetch("/api/announcements");const list=data.announcements||[];panel.innerHTML=list.length?list.map(announcementCard).join(""):'<div class="empty">No announcements yet. Check back soon for shop news and updates ♡</div>'}
+ catch(e){panel.innerHTML='<div class="empty">'+esc(e.message)+'</div>'}
+}
+async function loadAdminAnnouncements(){
+ const panel=$("adminAnnouncementList");if(!panel||currentUser?.role!=="admin")return;
+ try{const data=await apiFetch("/api/admin/announcements");const list=data.announcements||[];
+ panel.innerHTML=list.length?list.map(a=>'<article class="admin-record announcement-admin-record"><div><b>'+esc(a.title)+'</b><span class="tag">'+(a.published?'Published':'Draft')+'</span>'+(a.pinned?'<span class="tag">Pinned</span>':'')+'</div><p class="announcement-admin-body">'+esc(a.body)+'</p><small class="muted">'+esc(a.category)+' · '+esc(fmtDate(a.date))+'</small><div class="row" style="justify-content:flex-start;flex-wrap:wrap"><button class="softbtn" type="button" onclick="editAnnouncement('+Number(a.id)+')">Edit</button><button class="softbtn" type="button" onclick="toggleAnnouncement('+Number(a.id)+','+(!a.published)+')">'+(a.published?'Unpublish':'Publish')+'</button><button class="danger" type="button" onclick="deleteAnnouncement('+Number(a.id)+')">Delete</button></div></article>').join(""):'<p class="muted">No announcements yet. Create your first announcement above.</p>';
+ }catch(e){panel.innerHTML='<p class="muted">'+esc(e.message)+'</p>'}
+}
+async function editAnnouncement(id){
+ try{const data=await apiFetch("/api/admin/announcements"),a=(data.announcements||[]).find(x=>x.id===id);if(!a)return toast("Announcement not found");
+ $("announcementId").value=a.id;$("announcementTitle").value=a.title;$("announcementCategory").value=a.category;$("announcementBody").value=a.body;$("announcementPinned").checked=a.pinned;$("announcementPublished").checked=a.published;$("announcementSave").textContent="Save changes";$("announcementCancel").classList.remove("hidden");$("announcementForm").scrollIntoView({behavior:"smooth",block:"start"});
+ }catch(e){toast(e.message)}
+}
+function resetAnnouncementForm(){
+ $("announcementForm").reset();$("announcementId").value="";$("announcementPublished").checked=true;$("announcementSave").textContent="Publish announcement";$("announcementCancel").classList.add("hidden");$("announcementMessage").textContent="";
+}
+async function toggleAnnouncement(id,published){
+ try{await apiFetch("/api/admin/announcements/"+id,{method:"PATCH",body:JSON.stringify({published})});await Promise.all([loadAdminAnnouncements(),loadAnnouncements()]);toast(published?"Announcement published":"Announcement unpublished")}
+ catch(e){toast(e.message)}
+}
+async function deleteAnnouncement(id){
+ if(!confirm("Delete this announcement permanently?"))return;
+ try{await apiFetch("/api/admin/announcements/"+id,{method:"DELETE",body:"{}"});await Promise.all([loadAdminAnnouncements(),loadAnnouncements()]);toast("Announcement deleted ♡")}
+ catch(e){toast(e.message)}
+}
+$("announcementForm")?.addEventListener("submit",async event=>{
+ event.preventDefault();const message=$("announcementMessage"),id=$("announcementId").value;
+ const payload={title:$("announcementTitle").value.trim(),category:$("announcementCategory").value,body:$("announcementBody").value.trim(),pinned:$("announcementPinned").checked,published:$("announcementPublished").checked};
+ if(!payload.title||!payload.body){message.textContent="Add a title and message first.";return}
+ const button=$("announcementSave");button.disabled=true;message.textContent=id?"Saving changes…":"Publishing announcement…";
+ try{await apiFetch(id?"/api/admin/announcements/"+id:"/api/admin/announcements",{method:id?"PATCH":"POST",body:JSON.stringify(payload)});resetAnnouncementForm();message.textContent="Announcement saved ♡";await Promise.all([loadAdminAnnouncements(),loadAnnouncements()]);toast("Announcement saved ♡")}
+ catch(e){message.textContent=e.message}
+ finally{button.disabled=false}
+});
+
 async function moderateReview(id,status){
   try{await apiFetch("/api/admin/reviews/"+id,{method:"PATCH",body:JSON.stringify({status})});toast("Vouch "+status);loadAdminOverview()}
   catch(e){toast(e.message)}
 }
 function renderAdmin(){loadAdminOverview();$("stats").innerHTML=`<div class="stat">House listings<strong>${houses.length}</strong></div><div class="stat">Order requests<strong>${orders.length}</strong></div><div class="stat">Pending orders<strong>${orders.filter(o=>["Pending seller response","Accepted","Awaiting payment","Payment confirmed","Handoff scheduled"].includes(o.status)).length}</strong></div>`;$("inventory").innerHTML=houses.map(h=>`<div class="row" style="padding:10px 0;border-bottom:1px solid var(--line)"><span><b>${esc(h.name)}</b><small class="muted"> · ${money(h.price)} · ${h.images?.length||0} photos</small></span><button class="softbtn" onclick="editSellerHouse(${h.id})">Edit</button><button class="danger" onclick="deleteHouse(${h.id})">Delete</button></div>`).join("")||'<p class="muted">No listings yet.</p>';$("adminOrders").innerHTML=orders.length?`<table><thead><tr><th>Order / Buyer</th><th>House(s)</th><th>Total</th><th>Status</th></tr></thead><tbody>${orders.map(o=>`<tr><td>${o.id}<br>${esc(o.roblox)}</td><td>${o.items.map(i=>esc(i.name)+(Number(i.quantity)>1?" × "+Number(i.quantity):"")).join(", ")}</td><td>${money(o.total)}</td><td><select class="field" onchange="setStatus('${o.id}',this.value)">${orderStatuses.map(s=>`<option ${o.status===s?'selected':''}>${esc(s)}</option>`).join("")}</select></td></tr>`).join("")}</tbody></table>`:'<div class="empty">No order requests yet.</div>'}
-function adminTab(which,b){document.querySelectorAll(".admin-tabs button").forEach(x=>x.classList.remove("active"));if(b)b.classList.add("active");["overview","listings","orders","vouches","requests"].forEach(x=>$(x+"Tab")?.classList.toggle("hidden",x!==which))}
+function adminTab(which,b){document.querySelectorAll(".admin-tabs button").forEach(x=>x.classList.remove("active"));if(b)b.classList.add("active");["overview","listings","orders","vouches","announcements","requests"].forEach(x=>$(x+"Tab")?.classList.toggle("hidden",x!==which));if(which==="announcements")loadAdminAnnouncements()}
 function sellerTab(which,b){document.querySelectorAll(".seller-tabs button").forEach(x=>x.classList.remove("active"));if(b)b.classList.add("active");$("sellerOverviewTab").classList.toggle("hidden",which!=="overview");$("sellerOrdersTab").classList.toggle("hidden",which!=="orders");$("sellerListingsTab").classList.toggle("hidden",which!=="listings");$("sellerNewTab").classList.toggle("hidden",which!=="new");if(which==="listings")renderSellerInventory();if(which==="orders")renderSellerOrders()}
 const orderStatuses=["Pending seller response","Accepted","Awaiting payment","Payment confirmed","Handoff scheduled","Delivered","Completed","Declined","Cancelled","Disputed","Refunded"];
 function sellerOrderCard(o){return `<article class="panel ordercard seller-order-card"><div class="row"><div><div class="eyebrow">${esc(o.id)}</div><h3 style="margin:3px 0;font:700 20px 'Baloo 2',sans-serif">${o.items.map(i=>esc(i.name)+(Number(i.quantity)>1?" × "+Number(i.quantity):"")).join(", ")}</h3></div><b class="price">${money(o.total)}</b></div><div class="sellerdetails"><span><b>Buyer</b> ${esc(o.roblox)}</span><span><b>Contact</b> ${esc(o.contact||"Not provided")}</span><span><b>Payment</b> ${esc(o.payment)}</span><span><b>Placed</b> ${esc(fmtDate(o.date))}</span></div>${o.note?`<div class="notice"><b>Buyer note:</b> ${esc(o.note)}</div>`:""}<div class="seller-order-status-row"><span class="seller-status-pill">${esc(o.status)}</span><label>Update status<select class="field" onchange="setStatus('${esc(o.id)}',this.value)">${orderStatuses.map(s=>`<option ${o.status===s?'selected':''}>${esc(s)}</option>`).join("")}</select></label></div></article>`}
