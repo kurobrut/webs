@@ -6,6 +6,18 @@
       "destination": "/api/index?path=:path*"
     },
     {
+      "source": "/terms-of-service",
+      "destination": "/terms-of-service/index.html"
+    },
+    {
+      "source": "/refund-policy",
+      "destination": "/refund-policy/index.html"
+    },
+    {
+      "source": "/privacy-policy",
+      "destination": "/privacy-policy/index.html"
+    },
+    {
       "source": "/:path*",
       "destination": "/index.html"
     }
