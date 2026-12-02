@@ -667,3 +667,74 @@ button:disabled{opacity:.55;cursor:not-allowed;transform:none!important}
 .seller-status-pill{display:inline-flex;padding:6px 10px;border-radius:99px;background:#f9edf3;color:#8b5871;font-size:10px;font-weight:900}
 @media(max-width:760px){.seller-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.seller-overview-listings{grid-template-columns:1fr 1fr}.seller-order-tools{align-items:stretch;flex-direction:column}.seller-order-filters{width:100%}}
 @media(max-width:520px){.seller-welcome{padding:20px 18px;border-radius:18px}.seller-welcome-icon{width:45px;height:45px;flex-basis:45px;font-size:31px}.seller-stats{gap:8px}.seller-stats article{padding:13px}.seller-stats article strong{font-size:25px}.seller-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.seller-tabs button{padding:8px 9px;font-size:11px}.seller-overview-head{align-items:flex-start;flex-direction:column}.seller-overview-listings{grid-template-columns:1fr}.seller-order-filters{flex-direction:column}.seller-order-status-row{align-items:stretch;flex-direction:column}.seller-order-status-row label{align-items:stretch;flex-direction:column}.seller-order-status-row .field{max-width:none;width:100%}.seller-listing{gap:10px}.seller-listing .row{width:100%}}
+
+
+/* Compact seller workspace and balanced order cards */
+#sellerOrders,#sellerRecentOrders{gap:10px}
+.seller-order-card{width:min(100%,980px);margin:0 auto;padding:14px 16px;border-radius:15px;box-shadow:0 3px 13px rgba(83,57,72,.035)}
+.seller-order-card .row{gap:10px}
+.seller-order-card h3{font-size:16px!important;line-height:1.2}
+.seller-order-card .price{font-size:15px}
+.seller-order-card .sellerdetails{gap:5px 18px;margin:7px 0;font-size:11px}
+.seller-order-card .notice{padding:8px 10px;margin:7px 0;font-size:11px}
+.seller-order-card .seller-order-status-row{padding-top:8px}
+.seller-order-card .seller-order-status-row .field{min-height:37px;font-size:11px}
+.seller-order-card .seller-status-pill{padding:5px 9px}
+#sellerOrdersTab>.notice{max-width:980px;margin:0 auto 10px!important}
+@media(min-width:900px){#sellerOrders{grid-template-columns:repeat(2,minmax(0,1fr));display:grid;align-items:start}#sellerOrders .seller-order-card{width:100%;height:100%}#sellerRecentOrders{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}#sellerRecentOrders .seller-order-card{width:100%}}
+@media(max-width:600px){.seller-order-card{padding:12px;border-radius:13px}.seller-order-card .sellerdetails{grid-template-columns:1fr 1fr;display:grid;gap:7px;font-size:10px}.seller-order-card h3{font-size:15px!important}.seller-order-card .price{font-size:14px}}
+
+/* Notifications should remain easy to read without dominating the page */
+.notif{padding:15px 17px;gap:6px;border-radius:15px;font-size:14px;line-height:1.55}
+.notif small{font-size:11px}
+#notificationList{gap:10px}
+@media(max-width:600px){.notif{padding:14px;font-size:13px;line-height:1.5}.notif small{font-size:10px}}
+
+/* Mobile inbox: conversation list first, chat opens as its own screen */
+.message-back-btn{display:none;flex:0 0 auto;width:38px;height:38px;border:1px solid #eadce4;border-radius:12px;background:#fff;color:#80566e;font-size:20px;font-weight:800}
+@media(max-width:760px){
+  .msgwrap{display:block}
+  .msgsidebar{display:block}
+  .msgpane{display:none}
+  #messagesView.conversation-open .msgsidebar{display:none}
+  #messagesView.conversation-open .msgpane{display:block}
+  .message-back-btn{display:inline-grid;place-items:center}
+  .msgsidebar #threadList{max-height:none}
+  .threadbtn{padding:14px;min-height:68px}
+  .thread-person{gap:11px}
+  .thread-avatar{width:42px;height:42px;flex-basis:42px}
+  .thread-copy b{font-size:14px}
+  .thread-preview{font-size:12px;padding-left:53px}
+  .msg-list-heading{margin:14px 0 8px}
+  .msg-contacts{margin-top:14px}
+  .chatlog{height:calc(100dvh - 300px);min-height:230px}
+}
+@media(min-width:761px){.msgpane{display:block!important}.msgsidebar{display:block!important}}
+
+/* Larger Vouch Shop heading and comfortable navigation/account tabs */
+#vouchesView>.sectionhead h2{font-size:clamp(25px,3vw,32px)}
+#vouchesView .vouch-card p{font-size:14px;line-height:1.8}
+#vouchesView .vouch-card{padding:23px}
+.nav .links button{font-size:13px}
+@media(max-width:760px){
+  .nav .links button{min-height:44px;padding:11px 15px;font-size:13px}
+  .nav-login,.nav-signup,.nav .softbtn{min-height:44px;padding:10px 14px;font-size:13px}
+  #accountView .tabs{gap:9px}
+  #accountView .tabs button{min-height:44px;padding:11px 16px;font-size:13px}
+  #vouchesView>.sectionhead h2{font-size:29px}
+  #vouchesView .vouch-card{padding:19px}
+  #vouchesView .vouch-card p{font-size:14px}
+}
+
+/* Keep house photos inside their cards at every mobile width */
+#houseGrid{grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+.house,.housebody,.cover{min-width:0;max-width:100%}
+.cover{overflow:hidden;aspect-ratio:16/10;height:auto}
+.cover img{width:100%;height:100%;max-width:100%;object-fit:cover}
+@media(max-width:600px){
+  #houseGrid{grid-template-columns:minmax(0,1fr);gap:14px}
+  .house{width:100%;min-width:0;overflow:hidden}
+  .cover{width:100%;aspect-ratio:16/10;height:auto;max-height:270px}
+  .cover img{width:100%;height:100%;object-fit:cover}
+  .housebody{padding:14px}
+}
