@@ -1169,3 +1169,21 @@ button:disabled{opacity:.55;cursor:not-allowed;transform:none!important}
  .announcement-meta{font-size:10px}
  #announcementForm{padding:13px}
 }
+
+
+/* Branded confirmation dialog — replaces native browser confirm popups */
+.site-confirm-root{position:relative;z-index:1000}
+.site-confirm-backdrop{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:18px;background:rgba(55,36,52,.48);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);animation:siteConfirmFade .16s ease-out}
+.site-confirm-card{width:min(430px,100%);padding:28px;border:2px solid #f1dce7;border-radius:26px;background:linear-gradient(145deg,#fff 0%,#fff7fb 72%,#f5f0ff 100%);box-shadow:0 10px 0 #e9d3df,0 28px 80px rgba(48,29,43,.25);text-align:center;outline:none;animation:siteConfirmPop .2s ease-out}
+.site-confirm-icon{width:48px;height:48px;display:grid;place-items:center;margin:0 auto 12px;border-radius:17px;background:#fbe8f0;color:#b34e79;font:30px/1 Georgia;box-shadow:0 4px 0 #f0d5e2}
+.site-confirm-card .eyebrow{font-size:10px;letter-spacing:2px}
+.site-confirm-card h2{margin:7px 0 8px;color:#60445b;font:700 27px/1.15 "Baloo 2","Trebuchet MS",sans-serif}
+.site-confirm-card p{margin:0 auto;color:#806d7d;font-size:13px;line-height:1.65;max-width:340px;overflow-wrap:anywhere}
+.site-confirm-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:23px}
+.site-confirm-actions button{min-width:112px}
+.site-confirm-actions .site-confirm-danger{background:#b34e79;color:#fff;box-shadow:0 4px 0 #914163}
+.site-confirm-actions .site-confirm-danger:hover{background:#a3446d;transform:translateY(-1px)}
+@keyframes siteConfirmFade{from{opacity:0}to{opacity:1}}
+@keyframes siteConfirmPop{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:480px){.site-confirm-backdrop{padding:15px}.site-confirm-card{padding:23px 18px;border-radius:22px}.site-confirm-card h2{font-size:24px}.site-confirm-actions{display:grid;grid-template-columns:1fr 1fr}.site-confirm-actions button{width:100%;min-width:0}}
+@media(prefers-reduced-motion:reduce){.site-confirm-backdrop,.site-confirm-card{animation:none}}
