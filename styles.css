@@ -1187,3 +1187,58 @@ button:disabled{opacity:.55;cursor:not-allowed;transform:none!important}
 @keyframes siteConfirmPop{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(max-width:480px){.site-confirm-backdrop{padding:15px}.site-confirm-card{padding:23px 18px;border-radius:22px}.site-confirm-card h2{font-size:24px}.site-confirm-actions{display:grid;grid-template-columns:1fr 1fr}.site-confirm-actions button{width:100%;min-width:0}}
 @media(prefers-reduced-motion:reduce){.site-confirm-backdrop,.site-confirm-card{animation:none}}
+
+
+/* Kalista Houses — refreshed mobile experience */
+@media(max-width:600px){
+ html{scroll-padding-top:14px}body{font-size:14px;background-size:auto,auto,27px 27px}
+ .header{position:sticky;top:0;background:rgba(255,252,250,.97);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 4px 18px rgba(83,57,72,.07)}
+ .nav{grid-template-columns:minmax(0,1fr) auto auto!important;grid-template-areas:"brand cart menu" "links links links" "auth auth auth"!important;gap:8px!important;padding:10px 13px!important}
+ .nav>.brand{grid-area:brand;text-align:left!important;justify-self:start;max-width:100%;padding:0!important;font-size:clamp(14px,4vw,17px)!important;line-height:1.12!important;letter-spacing:-.3px!important;white-space:normal;overflow-wrap:anywhere}
+ .nav>.brand small{display:none!important}
+ .nav>.softbtn{grid-area:cart;justify-self:end;min-height:39px;padding:8px 12px!important;border-radius:999px;font-size:11px!important}
+ .mobile-menu-toggle{grid-area:menu;width:40px;height:39px;border-radius:12px;background:#fff;border-color:#ead9e0;box-shadow:0 2px 8px rgba(105,66,87,.07)}
+ .nav>.links{grid-area:links;display:none!important;grid-template-columns:repeat(2,minmax(0,1fr));flex-direction:unset;gap:6px;padding:10px;border-radius:16px;background:#fff;border-color:#f0e2e8;box-shadow:0 12px 28px rgba(77,47,66,.1)}
+ .nav.mobile-menu-open>.links{display:grid!important}
+ .nav>.links button{min-height:42px;padding:9px 10px;border-radius:11px;background:#fff8fb;font-size:12px;justify-content:center;text-align:center}
+ .nav>.links button.active{background:#f7e5ed;color:#98506f}
+ .nav>.auth-nav{grid-area:auth;display:none!important;padding:9px;border-radius:14px;background:#fff;border-color:#f0e2e8}
+ .nav.mobile-menu-open>.auth-nav:not(.hidden){display:flex!important}.nav>.auth-nav button{min-height:42px}
+ .wrap{padding:14px 12px 8px}.section{margin-top:28px}.panel{padding:14px;border-radius:17px}.sectionhead h2{font-size:26px}
+ .welcome-banner{box-shadow:0 8px 22px rgba(140,77,111,.075)!important}
+ .featured-card,.house{box-shadow:0 3px 12px rgba(83,57,72,.075)!important}
+ .featured-card:active,.house:active{transform:scale(.99)}
+ .featured-info b{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+ .housebody h3{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+ .houseactions{gap:6px!important}.houseactions button{border-radius:10px!important}
+ .custom-request-section{box-shadow:0 5px 18px rgba(83,57,72,.06)}
+ .announcement-card{box-shadow:0 4px 14px rgba(83,57,72,.055)}.announcement-card h3{font-size:20px}.announcement-meta{gap:5px}
+ .admin-shell{padding:0 0 25px;min-width:0}.admin-heading{gap:10px;margin:12px 2px 16px}
+ .admin-heading h2{font-size:27px!important;line-height:1.1}.admin-heading p{font-size:12px;line-height:1.5}
+ .admin-role{font-size:10px;padding:7px 10px;white-space:nowrap}
+ .admin-stats{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+ .admin-stats .stat{min-width:0;padding:12px;border-radius:14px}.admin-stats .stat strong{font-size:23px}
+ .admin-tabs{display:flex!important;flex-wrap:nowrap!important;gap:7px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;padding:3px 1px 12px;margin:0 0 12px;scrollbar-width:none}
+ .admin-tabs::-webkit-scrollbar{display:none}.admin-tabs button{flex:0 0 auto;min-height:40px;padding:9px 13px;font-size:11px;white-space:nowrap;scroll-snap-align:start}
+ .admin-panel{padding:14px!important;border-radius:17px;min-width:0;overflow:hidden}
+ .admin-panel-head{gap:10px}.admin-panel-head h3{font-size:19px}.admin-panel-head p{font-size:11px;line-height:1.5}
+ .admin-panel-head .btn{min-height:40px;padding:9px 13px}
+ .admin-form{min-width:0}.admin-form .formgrid{grid-template-columns:minmax(0,1fr)!important;gap:10px}.admin-form .full{grid-column:auto}
+ .admin-form .field{width:100%;min-width:0;min-height:43px;font-size:13px}.admin-form textarea.field{min-height:105px}.admin-form button{min-height:42px}
+ .admin-list-head{margin-top:20px}#adminView table{display:block;max-width:100%;overflow-x:auto;white-space:nowrap;-webkit-overflow-scrolling:touch}
+ #adminView td,#adminView th{padding:9px 7px;font-size:11px}#adminInsights{min-width:0}
+ .stats:not(.admin-stats){grid-template-columns:repeat(2,minmax(0,1fr))}
+ .msgwrap{gap:10px}.msgpane{border-radius:16px;min-width:0}.chatlog{border-radius:13px}
+ .vouch-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.vouch-card{padding:14px;border-radius:16px}
+ .galleryback{padding:8px}.gallery{max-height:calc(100dvh - 16px);padding:12px;border-radius:19px}.gallerymain{height:min(48dvh,390px)}
+ .site-confirm-backdrop{padding:14px}.site-confirm-card{width:min(390px,100%);padding:22px 17px;border-radius:22px}.site-confirm-card h2{font-size:23px}
+ .site-confirm-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.site-confirm-actions button{min-width:0;min-height:43px;padding:9px 8px;font-size:11px}
+ .toast{bottom:max(14px,env(safe-area-inset-bottom));width:max-content;max-width:calc(100vw - 28px);text-align:center;font-size:12px}.footer{padding:25px 10px}
+}
+@media(max-width:390px){
+ .nav{padding:9px 10px!important;gap:7px!important}.nav>.brand{font-size:14px!important;max-width:190px}
+ .nav>.softbtn{padding:7px 10px!important;font-size:10px!important}.mobile-menu-toggle{width:37px;height:37px}
+ .wrap{padding-left:10px;padding-right:10px}.admin-heading h2{font-size:24px!important}.admin-panel{padding:11px!important}
+ .vouch-grid{grid-template-columns:1fr}.site-confirm-card{padding:20px 15px}
+}
+@media(min-width:601px) and (max-width:900px){.admin-tabs{display:flex;flex-wrap:wrap;gap:7px}.admin-tabs button{padding:9px 12px;font-size:12px}}
