@@ -1299,3 +1299,20 @@ button:disabled{opacity:.55;cursor:not-allowed;transform:none!important}
 .listing-loading-note{grid-column:1/-1;padding:18px;border-radius:14px;background:#fff7fa;color:#967b86;text-align:center}
 @keyframes listing-shimmer{0%{background-position:100% 0}100%{background-position:-100% 0}}
 @media(prefers-reduced-motion:reduce){.featured-skeleton span,.featured-skeleton i,.house-skeleton{animation:none}}
+
+
+/* House listing photo layouts: adapt the cover to each gallery size */
+.house .cover{display:block;width:100%;height:220px;padding:0}
+.house .cover-gallery{position:absolute;inset:0;display:grid;gap:3px;background:#f4ecef;overflow:hidden}
+.house .cover-gallery img{display:block;width:100%;height:100%;min-width:0;min-height:0;object-fit:cover}
+.house .cover-gallery.photos-1{grid-template-columns:1fr;grid-template-rows:1fr}
+.house .cover-gallery.photos-2{grid-template-columns:1fr 1fr;grid-template-rows:1fr}
+.house .cover-gallery.photos-3{grid-template-columns:1.25fr 1fr;grid-template-rows:1fr 1fr}
+.house .cover-gallery.photos-3 img:first-child{grid-row:1 / span 2}
+.house .cover-gallery.photos-4{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
+.house .cover-gallery img{transition:transform .35s}
+.house:hover .cover-gallery img{transform:scale(1.025)}
+.house .cover-gallery .cover-more{position:absolute;right:10px;bottom:10px;z-index:1;padding:5px 10px;border-radius:999px;background:#493b45d9;color:#fff;font-size:12px;font-weight:800}
+.house .cover .ribbon,.house .cover .availability-pill{z-index:2}
+@media(max-width:760px){.house .cover{height:clamp(165px,28vw,220px)}}
+@media(max-width:600px){.house .cover{height:clamp(190px,58vw,270px)}}
