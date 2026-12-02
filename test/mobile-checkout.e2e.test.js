@@ -29,7 +29,9 @@ test('mobile shop and checkout work at narrow phone widths', async (t) => {
   const server = await startStaticServer();
   const address = server.address();
   const base = `http://127.0.0.1:${address.port}`;
-  const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROME_PATH || '/usr/bin/google-chrome', args: ['--no-sandbox'] });
+  const chromePath = process.env.CHROME_PATH || ['/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser'].find((candidate) => fs.existsSync(candidate));
+  assert.ok(chromePath, 'A Chrome/Chromium browser must be installed on the CI runner.');
+  const browser = await chromium.launch({ headless: true, executablePath: chromePath, args: ['--no-sandbox'] });
   t.after(async () => {
     await browser.close();
     await new Promise((resolve) => server.close(resolve));
