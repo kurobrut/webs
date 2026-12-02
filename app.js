@@ -294,6 +294,11 @@ function openLink(link){
 }
 $("notificationList").addEventListener("click",e=>{const b=e.target.closest("[data-link]");if(b)openLink(b.dataset.link)});
 $("markAllRead").addEventListener("click",async()=>{try{await apiFetch("/api/notifications/read-all",{method:"POST",body:"{}"});await refreshNotifications()}catch(e){toast(e.message)}});
+$("clearNotifications")?.addEventListener("click",async()=>{
+  if(!notifItems.length)return toast("No notifications to clear");
+  if(!confirm("Clear all your notifications?"))return;
+  try{await apiFetch("/api/notifications/clear-all",{method:"POST",body:"{}"});await refreshNotifications();toast("Notifications cleared ♡")}catch(e){toast(e.message)}
+});
 async function loadThreads(){
   if(!currentUser)return;
   try{
@@ -315,7 +320,7 @@ async function loadChat(id,force=false){
   if(activePartner!==id)return;
   $("chatTitle").textContent=data.partner.name;$("chatSubtitle").textContent=`${data.partner.role} · Private conversation`;
   const log=$("chatLog"),nearBottom=log.scrollHeight-log.scrollTop-log.clientHeight<60;
-  log.innerHTML=data.messages.length?data.messages.map(m=>`<div class="bubble ${m.mine?"mine":"theirs"}">${esc(m.body)}<small>${esc(fmtDate(m.date))}</small></div>`).join(""):'<div class="chat-empty"><span>♡</span><b>Say hello!</b><p>This is the beginning of your conversation.</p></div>';
+  log.innerHTML=data.messages.length?data.messages.map(m=>{const raw=String(m.body||"");if(raw.startsWith("KH_IMAGE:")){const parts=raw.slice(9).split("\\n");const src=parts.shift()||"";const caption=parts.join("\\n");return `<div class="bubble ${m.mine?"mine":"theirs"}"><img class="chat-message-image" src="${esc(src)}" alt="Photo attachment" loading="lazy">${caption?`<div>${esc(caption)}</div>`:""}<small>${esc(fmtDate(m.date))}</small></div>`}return `<div class="bubble ${m.mine?"mine":"theirs"}">${esc(raw)}<small>${esc(fmtDate(m.date))}</small></div>`}).join(""):'<div class="chat-empty"><span>♡</span><b>Say hello!</b><p>This is the beginning of your conversation.</p></div>';
   if(force||nearBottom)log.scrollTop=log.scrollHeight;
 }
 function contactSeller(id){if(!currentUser){toast("Please sign in to contact the seller");navigate("account");return}navigate("messages");openThread(Number(id))}
@@ -323,12 +328,29 @@ async function openThread(id){
   activePartner=id;
   try{await loadChat(id,true);loadThreads();refreshNotifications()}catch(e){toast(e.message)}
 }
+let pendingChatPhoto="";
+$("chatPhoto")?.addEventListener("change",async e=>{
+  const file=e.target.files?.[0];if(!file){pendingChatPhoto="";$("chatPhotoPreview").classList.add("hidden");return}
+  if(!file.type.startsWith("image/")){toast("Please choose an image");e.target.value="";return}
+  try{
+    const image=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=reject;img.src=reader.result};reader.onerror=reject;reader.readAsDataURL(file)});
+    const canvas=document.createElement("canvas");const scale=Math.min(1,1000/Math.max(image.width,image.height));canvas.width=Math.round(image.width*scale);canvas.height=Math.round(image.height*scale);
+    canvas.getContext("2d").drawImage(image,0,0,canvas.width,canvas.height);
+    let quality=.72;pendingChatPhoto=canvas.toDataURL("image/jpeg",quality);
+    while(pendingChatPhoto.length>125000&&quality>.35){quality-=.08;pendingChatPhoto=canvas.toDataURL("image/jpeg",quality)}
+    if(pendingChatPhoto.length>125000)throw new Error("That photo is too large. Please choose a smaller image.");
+    $("chatPhotoPreview").innerHTML='<img alt="Photo preview" src="'+pendingChatPhoto+'"><button type="button" class="softbtn" id="removeChatPhoto">Remove</button>';
+    $("chatPhotoPreview").classList.remove("hidden");
+  }catch(err){pendingChatPhoto="";e.target.value="";toast(err.message||"Could not load that photo")}
+});
+$("chatPhotoPreview")?.addEventListener("click",e=>{if(e.target.closest("#removeChatPhoto")){$("chatPhoto").value="";pendingChatPhoto="";$("chatPhotoPreview").classList.add("hidden");$("chatPhotoPreview").innerHTML=""}});
 $("chatForm").addEventListener("submit",async e=>{
   e.preventDefault();
-  const input=$("chatInput"),sendButton=$("chatForm").querySelector("button"),body=input.value.trim();
+  const input=$("chatInput"),sendButton=$("chatForm").querySelector('button[type="submit"]'),caption=input.value.trim();
   if(!activePartner)return toast("Pick someone to talk to first");
-  if(!body)return;
-  try{sendButton.disabled=true;sendButton.textContent="Sending…";await apiFetch("/api/messages",{method:"POST",body:JSON.stringify({recipientId:activePartner,body})});input.value="";await loadChat(activePartner,true);await loadThreads()}catch(err){toast(err.message)}finally{sendButton.disabled=false;sendButton.textContent="Send ♡"}
+  if(!caption&&!pendingChatPhoto)return;
+  const body=pendingChatPhoto?"KH_IMAGE:"+pendingChatPhoto+(caption?"\\n"+caption:""):caption;
+  try{sendButton.disabled=true;sendButton.textContent="Sending…";await apiFetch("/api/messages",{method:"POST",body:JSON.stringify({recipientId:activePartner,body})});input.value="";$("chatPhoto").value="";pendingChatPhoto="";$("chatPhotoPreview").classList.add("hidden");$("chatPhotoPreview").innerHTML="";await loadChat(activePartner,true);await loadThreads()}catch(err){toast(err.message)}finally{sendButton.disabled=false;sendButton.textContent="Send ♡"}
 });
 // Keep alerts and an open conversation fresh without reloading the page.
 setInterval(()=>{if(!currentUser)return;refreshNotifications();if(currentView==="messages"){loadThreads();if(activePartner)loadChat(activePartner).catch(()=>{})}},15000);
