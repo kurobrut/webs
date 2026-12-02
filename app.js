@@ -150,8 +150,17 @@ function renderNotifications(){
   $("notificationList").innerHTML=notifItems.length?notifItems.map(n=>`<button class="panel notif${n.read?"":" unread"}" data-link="${esc(n.link)}"><span>${esc(n.body)}</span><small class="muted">${esc(fmtDate(n.date))}</small></button>`).join(""):'<div class="empty">No notifications yet ♡</div>';
 }
 function openLink(link){
-  if(link.startsWith("messages:")){navigate("messages");openThread(Number(link.split(":")[1]))}
-  else if(link)navigate(link);
+  if(typeof link!=="string"||!link)return navigate("shop");
+  if(link.startsWith("messages:")){
+    const partnerId=Number(link.slice("messages:".length));
+    if(Number.isSafeInteger(partnerId)&&partnerId>0){navigate("messages");openThread(partnerId)}
+    else navigate("messages");
+    return;
+  }
+  // Custom-house requests are submitted from the buyer flow; there is no separate buyer page.
+  if(link==="custom-requests")return navigate("account");
+  if(["shop","cart","orders","seller","account","admin","notifications","messages"].includes(link))return navigate(link);
+  navigate("shop");
 }
 $("notificationList").addEventListener("click",e=>{const b=e.target.closest("[data-link]");if(b)openLink(b.dataset.link)});
 $("markAllRead").addEventListener("click",async()=>{try{await apiFetch("/api/notifications/read-all",{method:"POST",body:"{}"});await refreshNotifications()}catch(e){toast(e.message)}});
