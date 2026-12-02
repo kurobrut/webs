@@ -9,7 +9,7 @@
 <meta property="og:description" content="Thoughtfully decorated Adopt Me house builds, with a personal seller-coordinated handoff.">
 <meta property="og:url" content="https://kalihouses.store/">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/styles.css?v=20261202-12">
+<link rel="stylesheet" href="/styles.css?v=20261202-13">
 </head>
 <body>
 <header class="header"><nav class="nav">
@@ -18,6 +18,16 @@
 </nav></header>
 <main class="wrap">
 <section id="shopView">
+
+<section class="welcome-banner" aria-label="Welcome to Kalista Houses">
+  <div class="welcome-banner-copy">
+    <span class="welcome-kicker">A LITTLE PLACE TO CALL HOME ♡</span>
+    <h1>Welcome to <span>Kalista Houses!</span></h1>
+    <p>Find a house that feels like you. Browse our builds, explore the details, and discover your next dream home.</p>
+    <button class="welcome-cta" type="button" onclick="document.getElementById('listingSection').scrollIntoView({behavior:'smooth'})">Explore houses <span aria-hidden="true">→</span></button>
+  </div>
+  <div class="welcome-banner-art" aria-hidden="true"><span class="welcome-house">⌂</span><span class="welcome-sparkle welcome-sparkle-a">✦</span><span class="welcome-sparkle welcome-sparkle-b">✧</span><span class="welcome-heart">♡</span></div>
+</section>
 
 <section class="category-section"><div class="decor-heading"><span></span><h2>Shop by Category</h2><span></span></div><div class="category-grid" id="categoryGrid"></div></section>
 <section class="featured-section"><div class="featured-heading"><h2>✦ Featured Listings</h2><button onclick="document.getElementById('listingSection').scrollIntoView({behavior:'smooth'})">View all →</button></div><div class="featured-grid" id="featuredGrid"></div></section>
