@@ -1287,3 +1287,15 @@ button:disabled{opacity:.55;cursor:not-allowed;transform:none!important}
 .nav .policy-nav-link{display:inline-flex;align-items:center;justify-content:center;padding:9px 11px;border-radius:999px;color:#725d69;font-size:12px;font-weight:700;text-decoration:none;white-space:nowrap;transition:background .18s,color .18s}
 .nav .policy-nav-link:hover{background:#f5e9ed;color:#9d5577}
 @media(max-width:600px){.nav>.links .policy-nav-link{display:flex;align-items:center;justify-content:flex-start;width:100%;min-height:43px;padding:10px 13px;border-radius:11px;background:#fff8fb;font-size:12px}}
+
+
+/* Listing loading states: never show an empty-shop message before the API responds. */
+.featured-skeleton{min-width:0;display:grid;gap:12px;padding:12px;border:1px solid var(--line,#eadde2);border-radius:18px;background:var(--card,#fff)}
+.featured-skeleton span,.featured-skeleton i{display:block;border-radius:12px;background:linear-gradient(90deg,#f4e9ed 25%,#fbf4f6 40%,#f4e9ed 60%);background-size:200% 100%;animation:listing-shimmer 1.35s ease-in-out infinite}
+.featured-skeleton span{aspect-ratio:1.25/1}
+.featured-skeleton i{height:12px;width:72%}
+.featured-skeleton i:last-child{width:42%}
+.house-skeleton{min-height:330px;border:1px solid var(--line,#eadde2);border-radius:20px;background:linear-gradient(90deg,#f7edf0 25%,#fff8fa 40%,#f7edf0 60%);background-size:200% 100%;animation:listing-shimmer 1.35s ease-in-out infinite}
+.listing-loading-note{grid-column:1/-1;padding:18px;border-radius:14px;background:#fff7fa;color:#967b86;text-align:center}
+@keyframes listing-shimmer{0%{background-position:100% 0}100%{background-position:-100% 0}}
+@media(prefers-reduced-motion:reduce){.featured-skeleton span,.featured-skeleton i,.house-skeleton{animation:none}}
