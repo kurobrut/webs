@@ -33,7 +33,7 @@ function navigate(v,options={}){
   document.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===v));
   if(v==="messages")loadThreads();if(v==="vouches")loadVouches();if(v==="notifications")refreshNotifications();if(v==="cart")renderCart();
   if(v==="orders"){renderOrders();loadServerOrders()}
-  if(v==="seller"){renderSeller();loadServerOrders();if(subpage==="listings")sellerTab("listings",document.querySelector(".seller-tabs button:nth-child(2)"));if(subpage==="new")sellerTab("new",document.querySelector(".seller-tabs button:nth-child(3)"))}
+  if(v==="seller"){renderSeller();loadServerOrders();if(subpage==="listings")sellerTab("listings",document.querySelector(".seller-tabs button:nth-child(3)"));if(subpage==="new")sellerTab("new",document.querySelector(".seller-tabs button:nth-child(3)"))}
   if(v==="admin"){renderAdmin();loadServerOrders();if(subpage){const tabIndex={listings:1,orders:2,vouches:3,requests:4}[subpage];adminTab(subpage,document.querySelectorAll(".admin-tabs button")[tabIndex])}}
   if(v==="account")renderAuth();
 }
