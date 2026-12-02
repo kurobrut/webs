@@ -324,3 +324,10 @@ body{background:#fff5fa;background-image:radial-gradient(ellipse at 10% 0%,#ffe5
 .housebody{height:100%}
 @media(max-width:600px){.houseactions{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.houseactions button{min-height:48px;padding:8px 5px;font-size:11px}}
 @media(max-width:380px){.houseactions{grid-template-columns:1fr}.houseactions button{min-height:44px;font-size:13px}}
+
+
+/* Upload feedback and consistent form rhythm */
+.upload-status{display:block;min-height:1.4em;color:#a65378;font-size:12px;font-weight:800;line-height:1.5}
+.admin-form .formgrid,.sellerNewTab .formgrid{align-items:start}
+.previewstrip{align-items:center}
+.previewstrip img{background:#fff7fb;flex:0 0 auto}
