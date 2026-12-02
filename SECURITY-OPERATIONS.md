@@ -73,6 +73,8 @@ Every push or pull request to the protected branches runs:
 - JavaScript syntax checks.
 - Node's built-in security regression tests.
 - An npm audit of production dependencies (high and critical findings fail the check).
+- Headless Chromium mobile checkout tests at 390px and 320px viewport widths.
+- Scheduled CodeQL static analysis for JavaScript/TypeScript.
 
 Dependabot checks npm dependencies and GitHub Actions weekly. Review and merge safe updates promptly; investigate any audit failure before deploying.
 
