@@ -815,3 +815,79 @@ button:disabled{opacity:.55;cursor:not-allowed;transform:none!important}
 .brand{font-size:24px!important;letter-spacing:-.25px}
 @media(max-width:760px){.brand{font-size:20px!important}}
 @media(max-width:420px){.brand{font-size:18px!important;letter-spacing:-.35px}}
+
+
+/* Mobile header: keep the brand, account actions and navigation inside the viewport */
+.brand:before{content:none!important;display:none!important}
+@media(max-width:600px){
+  .nav{
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr) auto;
+    align-items:center;
+    gap:8px 10px!important;
+    padding:11px 14px!important;
+    width:100%;
+    min-width:0;
+  }
+  .nav>.brand{
+    grid-column:1/-1;
+    display:block;
+    min-width:0;
+    max-width:100%;
+    margin:0;
+    padding:0;
+    text-align:center;
+    white-space:normal;
+    overflow-wrap:anywhere;
+    font-size:clamp(18px,5.2vw,22px)!important;
+    line-height:1.12;
+    letter-spacing:-.3px!important;
+  }
+  .nav>.brand:before{content:none!important;display:none!important}
+  .nav>.auth-nav{
+    grid-column:1;
+    grid-row:2;
+    display:flex;
+    align-items:center;
+    justify-content:flex-start;
+    min-width:0;
+    margin:0;
+    gap:6px;
+  }
+  .nav>.auth-nav.hidden{display:none!important}
+  .nav>.softbtn{
+    grid-column:2;
+    grid-row:2;
+    justify-self:end;
+    min-height:40px;
+    padding:8px 13px;
+    white-space:nowrap;
+  }
+  .nav>.links{
+    grid-column:1/-1;
+    grid-row:3;
+    display:flex;
+    flex-wrap:nowrap;
+    width:100%;
+    min-width:0;
+    margin:0;
+    padding:2px 0 5px;
+    gap:5px;
+    overflow-x:auto;
+    overflow-y:hidden;
+    overscroll-behavior-x:contain;
+    -webkit-overflow-scrolling:touch;
+    scrollbar-width:none;
+  }
+  .nav>.links::-webkit-scrollbar{display:none}
+  .nav>.links button{flex:0 0 auto;min-height:40px;padding:9px 12px;font-size:12px}
+  .nav-login,.nav-signup,.nav .softbtn{min-height:40px;padding:8px 12px;font-size:12px}
+  .wrap{width:100%;max-width:100%;min-width:0;padding-left:14px;padding-right:14px}
+  .store-hero{width:auto;max-width:none}
+}
+@media(max-width:380px){
+  .nav{padding:10px 10px!important;gap:7px 8px!important}
+  .nav>.brand{font-size:18px!important}
+  .nav>.links button{padding:8px 10px;font-size:11px}
+  .nav-login,.nav-signup,.nav .softbtn{padding:8px 10px;font-size:11px}
+}
