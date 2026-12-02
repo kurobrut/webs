@@ -121,7 +121,7 @@ function orderTimeline(status){
 function reviewControls(order){
   if(!["Delivered","Completed"].includes(order.status))return "";
   return order.items.filter(item=>item.id!==null).map(item=>
-    '<details class="review-form"><summary>Review '+esc(item.name)+'</summary><div class="stack"><textarea class="field" maxlength="1200" placeholder="Tell others about your purchase and handoff…"></textarea><button class="softbtn" onclick="submitReview(\''+esc(order.id)+'\','+Number(item.id)+',this)">Submit vouch</button></div></details>'
+    '<details class="review-form"><summary>Vouch for '+esc(item.name)+'</summary><div class="stack"><textarea class="field" maxlength="1200" placeholder="Tell others about your purchase and handoff…"></textarea><button class="softbtn" onclick="submitReview(\''+esc(order.id)+'\','+Number(item.id)+',this)">Submit vouch</button></div></details>'
   ).join("");
 }
 async function submitReview(orderId,listingId,button){
@@ -144,7 +144,7 @@ async function loadAdminOverview(){
     panel.innerHTML='<div class="admin-metric-grid">'+Object.entries(data.stats||{}).map(([k,v])=>'<div class="admin-metric"><span>'+esc(k.replace(/[A-Z]/g,' $&'))+'</span><b>'+Number(v||0).toLocaleString()+'</b></div>').join("")+'</div><h4>Recent activity</h4>'+(activity.length?activity.map(x=>'<div class="admin-activity"><span>'+esc(String(x.action||"").replace(/[._]/g," "))+' · '+esc(x.detail||"")+'</span><small>'+esc(fmtDate(x.date))+'</small></div>').join(""):'<p class="muted">No recent activity yet.</p>');
     const reviews=data.reviews||[];
     const reviewPanel=$("adminVouches");
-    if(reviewPanel)reviewPanel.innerHTML=reviews.length?reviews.map(r=>'<article class="admin-record"><div><b>'+("★".repeat(Number(r.rating)||0))+' · Vouch #'+Number(r.id)+'</b><span class="tag">'+esc(r.status)+'</span></div><p>'+esc(r.body)+'</p><small class="muted">Order '+esc(r.orderId)+' · Listing #'+Number(r.listingId)+' · '+esc(fmtDate(r.date))+'</small><div class="row"><button class="softbtn" onclick="moderateReview('+Number(r.id)+',\'approved\')">Approve</button><button class="danger" onclick="moderateReview('+Number(r.id)+',\'rejected\')">Reject</button></div></article>').join(""):'<p class="muted">No customer vouches have been submitted yet.</p>';
+    if(reviewPanel)reviewPanel.innerHTML=reviews.length?reviews.map(r=>'<article class="admin-record"><div><b>♡ Vouch #'+Number(r.id)+'</b><span class="tag">'+esc(r.status)+'</span></div><p>'+esc(r.body)+'</p><small class="muted">Order '+esc(r.orderId)+' · Listing #'+Number(r.listingId)+' · '+esc(fmtDate(r.date))+'</small><div class="row"><button class="softbtn" onclick="moderateReview('+Number(r.id)+',\'approved\')">Approve</button><button class="danger" onclick="moderateReview('+Number(r.id)+',\'rejected\')">Reject</button></div></article>').join(""):'<p class="muted">No customer vouches have been submitted yet.</p>';
     const requests=data.customRequests||[];
     const requestPanel=$("adminRequests");
     if(requestPanel)requestPanel.innerHTML=requests.length?requests.map(r=>'<article class="admin-record"><div><b>Request #'+Number(r.id)+' · '+esc(r.buyer)+'</b><strong>'+money(r.budget)+'</strong></div><p><b>'+esc(r.type)+' / '+esc(r.theme)+'</b></p><p>'+esc(r.description)+'</p><small class="muted">'+esc(r.email)+' · '+esc(r.contactMethod)+' · '+esc(fmtDate(r.date))+'</small><button class="softbtn" onclick="contactSeller('+Number(r.buyerId)+')">Message buyer</button></article>').join(""):'<p class="muted">No custom requests yet.</p>';
