@@ -775,10 +775,10 @@ button:disabled{opacity:.55;cursor:not-allowed;transform:none!important}
   #messagesView.conversation-open>.sectionhead{display:none!important}
   #messagesView.conversation-open .msgwrap{display:block!important;width:100%;height:100%;min-height:0;margin:0;overflow:hidden}
   #messagesView.conversation-open .msgsidebar{display:none!important}
-  #messagesView.conversation-open .msgpane{display:grid!important;grid-template-rows:auto minmax(0,1fr) auto auto;gap:9px;box-sizing:border-box;width:100%;height:100%;min-height:0;max-height:100%;padding:10px;border-radius:16px;overflow:hidden}
+  #messagesView.conversation-open .msgpane{display:grid!important;grid-template-rows:auto minmax(0,1fr) auto auto auto;gap:9px;box-sizing:border-box;width:100%;height:100%;min-height:0;max-height:100%;padding:10px;border-radius:16px;overflow:hidden}
   #messagesView.conversation-open .chat-header{display:flex;align-items:center;min-height:54px;gap:11px;padding:2px 0 10px;overflow:visible}
   #messagesView.conversation-open .message-back-btn{display:inline-flex!important;align-items:center;justify-content:center;flex:0 0 82px;width:82px;min-width:82px;height:42px;min-height:42px;max-height:42px;box-sizing:border-box;margin:0;padding:0 8px;gap:6px;line-height:1;border:1px solid #eadce4;border-radius:12px;background:#fff;color:#80566e;font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden}
-  #messagesView.conversation-open .message-back-btn .back-arrow{display:inline-flex;align-items:center;justify-content:center;flex:0 0 18px;width:18px;height:18px;line-height:18px;font-family:Arial,sans-serif;font-size:20px;font-weight:700;transform:translateY(-1px)}
+  #messagesView.conversation-open .message-back-btn .back-arrow{display:inline-flex;align-items:center;justify-content:center;flex:0 0 28px;width:28px;height:28px;line-height:28px;border-radius:8px;background:#f8edf2;color:#80566e;font-family:Arial,sans-serif;font-size:20px;font-weight:700;transform:none}
   #messagesView.conversation-open .message-back-btn span:last-child{display:inline-block;line-height:1}
   #messagesView.conversation-open .chatlog{width:100%;height:100%;min-height:0;max-height:none;margin:0;box-sizing:border-box;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch}
   #messagesView.conversation-open .chatform{display:flex;align-items:center;gap:7px;width:100%;min-width:0;margin:0}
