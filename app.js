@@ -2,6 +2,7 @@
 const seed=[];
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
 let currentPage=1,showWishlistOnly=false;const HOUSES_PER_PAGE=6;
+let listingsLoading=true,listingsLoadError=false;
 let houses=load("kalista_houses",load("petal_houses",seed)),cart=load("petal_house_cart",[]),orders=[],account={name:"",roblox:"",contact:""},currentUser=null,authReady=false,authModeValue="login",filter="All",pendingImages=[],galleryHouse=null,galleryIndex=0,wishlistIds=new Set();
 const $=id=>document.getElementById(id),money=n=>"₱"+Number(n).toLocaleString("en-PH",{minimumFractionDigits:2,maximumFractionDigits:2});
 async function apiFetch(route,options={}){let response=await fetch(route,{credentials:"same-origin",headers:{"Content-Type":"application/json"},...options}),data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||`Request failed (${response.status})`);return data}
@@ -52,7 +53,7 @@ async function pollOrderUpdates(){if(!currentUser||document.hidden||orderPollBus
 setInterval(pollOrderUpdates,12000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){pollOrderUpdates();heartbeatPresence();loadShopStatus(currentUser?.role==="admin")}});
 window.addEventListener("focus",()=>{pollOrderUpdates();heartbeatPresence();loadShopStatus(currentUser?.role==="admin")});
-async function initBackend(){authReady=false;$("authLoading")?.classList.remove("hidden");renderAuth();const authTask=(async()=>{try{const auth=await apiFetch("/api/auth/me");currentUser=auth.user;if(currentUser){account={name:currentUser.name||"",roblox:currentUser.roblox||"",contact:currentUser.contact||""}}}catch(e){currentUser=null;$("authMessage").textContent="Account services are temporarily unavailable. Please try again later or contact the site administrator."}finally{authReady=true;renderAuth()}if(currentUser){heartbeatPresence();loadWishlist().catch(()=>{});loadServerOrders().catch(()=>{})}})();loadShopStatus();const listingsTask=(async()=>{try{const data=await apiFetch("/api/listings");if(Array.isArray(data.listings)){houses=data.listings;renderFilters();renderHouses()}}catch(e){toast("House listings are temporarily unavailable. Please refresh in a moment.")}})();await Promise.allSettled([authTask,listingsTask])}
+async function initBackend(){authReady=false;$("authLoading")?.classList.remove("hidden");renderAuth();const authTask=(async()=>{try{const auth=await apiFetch("/api/auth/me");currentUser=auth.user;if(currentUser){account={name:currentUser.name||"",roblox:currentUser.roblox||"",contact:currentUser.contact||""}}}catch(e){currentUser=null;$("authMessage").textContent="Account services are temporarily unavailable. Please try again later or contact the site administrator."}finally{authReady=true;renderAuth()}if(currentUser){heartbeatPresence();loadWishlist().catch(()=>{});loadServerOrders().catch(()=>{})}})();loadShopStatus();const listingsTask=(async()=>{try{const data=await apiFetch("/api/listings");if(!Array.isArray(data.listings))throw new Error("Invalid listings response");houses=data.listings;listingsLoadError=false;try{localStorage.setItem("kalista_houses",JSON.stringify(houses))}catch(e){}renderFilters()}catch(e){listingsLoadError=true;if(!houses.length)toast("House listings are temporarily unavailable. Please try again shortly.")}finally{listingsLoading=false;renderHouses()}})();await Promise.allSettled([authTask,listingsTask])}
 function save(){localStorage.setItem("petal_house_cart",JSON.stringify(cart))}
 let placingOrder=false,orderKey=null;
 const fmtDate=s=>{try{return new Intl.DateTimeFormat(undefined,{dateStyle:"medium",timeStyle:"short"}).format(new Date(s))}catch{return String(s??"")}};
@@ -130,6 +131,7 @@ function renderHero(){
 }
 function renderCategories(){
   const el=$("categoryGrid");if(!el)return;
+  if(listingsLoading&&!houses.length){el.innerHTML='<div class="listing-loading-note" aria-label="Loading house categories">Loading house collections…</div>';return}
   const types=[...new Set(houses.map(h=>h.type).filter(Boolean))].slice(0,4);
   el.innerHTML=types.length?types.map(type=>{
     // Prefer an explicitly featured listing; otherwise use the listing with the
@@ -145,12 +147,19 @@ function filterByCategory(type){filter=type;currentPage=1;renderFilters();render
 document.addEventListener("click",e=>{const card=e.target.closest("[data-category]");if(card)filterByCategory(card.dataset.category)});
 function renderFeatured(){
   const el=$("featuredGrid");if(!el)return;
+  if(listingsLoading&&!houses.length){el.setAttribute("aria-busy","true");el.innerHTML=Array.from({length:4},()=>'<div class="featured-skeleton"><span></span><i></i><i></i></div>').join("");return}
+  el.removeAttribute("aria-busy");
+  if(listingsLoadError&&!houses.length){el.innerHTML='<div class="category-empty">House listings are temporarily unavailable. Please try again in a moment.</div>';return}
   let picks=houses.filter(h=>h.featured).slice(0,4);if(!picks.length)picks=houses.slice(0,4);
   el.innerHTML=picks.map(h=>'<article class="featured-card"><button class="featured-cover" onclick="openHouseDetails('+Number(h.id)+')">'+(h.images?.[0]?'<img src="'+esc(h.images[0])+'" alt="'+esc(h.name)+'">':'<span>⌂</span>')+'</button><button class="featured-heart" onclick="toggleWishlist('+Number(h.id)+')" aria-label="Save '+esc(h.name)+'">♡</button><div class="featured-info"><b>'+esc(h.name)+'</b><strong>'+money(h.price)+'</strong></div></article>').join("")||'<div class="category-empty">No houses listed yet.</div>';
 }
 function toggleWishlistView(){if(!currentUser||currentUser.role!=="buyer"){toast("Sign in with a buyer account to view saved houses");navigate("account");return}showWishlistOnly=!showWishlistOnly;const b=$("wishlistToggle");if(b)b.textContent=showWishlistOnly?"← All houses":"♡ Saved houses";currentPage=1;renderHouses();$("listingSection")?.scrollIntoView({behavior:"smooth",block:"start"})}
 function renderHouses(){
   renderHero();renderCategories();renderFeatured();renderRecentShelf();
+  const grid=$("houseGrid"),pager=$("housePagination");
+  if(listingsLoading&&!houses.length){grid.setAttribute("aria-busy","true");grid.innerHTML=Array.from({length:6},()=>'<div class="house-skeleton" aria-hidden="true"></div>').join("");if(pager)pager.innerHTML="";return}
+  grid.removeAttribute("aria-busy");
+  if(listingsLoadError&&!houses.length){grid.innerHTML='<div class="empty">House listings could not be loaded. Please refresh the page to try again.</div>';if(pager)pager.innerHTML="";return}
   const q=$("search").value.trim().toLowerCase();
   let arr=houses.filter(h=>(!showWishlistOnly||wishlistIds.has(Number(h.id)))&&(filter==="All"||h.type===filter)&&(!$("themeFilter")?.value||h.theme===$("themeFilter").value)&&(h.name+" "+h.theme+" "+h.type+" "+h.desc).toLowerCase().includes(q));
   const sort=$("sort").value;
@@ -161,7 +170,6 @@ function renderHouses(){
   const start=(currentPage-1)*HOUSES_PER_PAGE;
   const pageItems=arr.slice(start,start+HOUSES_PER_PAGE);
   $("houseGrid").innerHTML=pageItems.length?pageItems.map(h=>`<article class="house"><button class="cover" type="button" onclick="openHouseDetails(${Number(h.id)})" aria-label="View details for ${esc(h.name)}">${h.images?.[0]?`<img loading="lazy" decoding="async" src="${esc(h.images[0])}" alt="${esc(h.name)} preview">`:'<div class="placeholder">🏡</div>'}<span class="ribbon">${h.featured?'✦ Featured':'House build'}</span><span class="availability-pill">${esc(h.availability||'Available')}</span></button><div class="housebody"><div class="meta"><span class="tag">${esc(h.type)}</span><span class="tag">${esc(h.theme||"Custom theme")}</span></div><h3>${esc(h.name)}</h3><div class="desc">${esc(h.desc)}</div><div class="row"><span class="price">${money(h.price)}</span><small class="muted">Manual delivery</small></div><div class="houseactions"><button class="softbtn" type="button" onclick="openHouseDetails(${Number(h.id)})">View details</button><button class="softbtn" type="button" onclick="toggleWishlist(${Number(h.id)})">${wishlistIds.has(Number(h.id))?'♥ Saved':'♡ Wishlist'}</button><button class="btn" type="button" ${(h.availability||'Available')!=='Available'?'disabled':''} onclick="buyNow(${Number(h.id)})">Buy now</button></div></div></article>`).join(""):'<div class="empty"><b>No houses found</b><p>Try another search or clear your filters.</p></div>';
-  const pager=$("housePagination");
   if(pager) pager.innerHTML=arr.length>HOUSES_PER_PAGE?`<div class="pagination-status">Showing ${start+1}–${Math.min(start+HOUSES_PER_PAGE,arr.length)} of ${arr.length} houses</div><div class="pagination-controls"><button type="button" class="page-btn" data-page="${currentPage-1}" ${currentPage===1?"disabled":""} aria-label="Previous page">‹ <span>Previous</span></button>${Array.from({length:pageCount},(_,i)=>i+1).map(n=>`<button type="button" class="page-btn ${n===currentPage?"active":""}" data-page="${n}" ${n===currentPage?'aria-current="page"':""}>${n}</button>`).join("")}<button type="button" class="page-btn" data-page="${currentPage+1}" ${currentPage===pageCount?"disabled":""}><span>Next</span> ›</button></div>`:"";
 }
 $("housePagination")?.addEventListener("click",e=>{
