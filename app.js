@@ -10,7 +10,7 @@ function toggleAuthMode(){authModeValue=authModeValue==="login"?"register":"logi
 async function submitAuth(){let email=$("authEmail").value.trim(),password=$("authPassword").value,name=$("authName").value.trim();$("authMessage").textContent="Connecting…";try{let result=await apiFetch(authModeValue==="register"?"/api/auth/register":"/api/auth/login",{method:"POST",body:JSON.stringify({email,password,name})});currentUser=result.user;account={name:currentUser.name||"",roblox:currentUser.roblox||"",contact:currentUser.contact||""};await loadWishlist();$("authPassword").value="";$("authMessage").textContent="";renderAuth();await loadServerOrders();toast(authModeValue==="register"?"Account created ♡":"Welcome back ♡");if(currentUser.role==="admin")navigate("admin");else if(currentUser.role==="seller")navigate("seller")}catch(e){$("authMessage").textContent=e.message}}
 async function logout(){try{await apiFetch("/api/auth/logout",{method:"POST",body:"{}"})}catch(e){}currentUser=null;orders=[];wishlistIds.clear();renderAuth();renderOrders();toast("Signed out");navigate("shop")}
 async function loadServerOrders(){if(!currentUser){orders=[];return}try{let data=await apiFetch("/api/orders");orders=data.orders||[];if($("sellerView")&&!$("sellerView").classList.contains("hidden"))renderSeller();if($("ordersView")&&!$("ordersView").classList.contains("hidden"))renderOrders();if($("adminView")&&!$("adminView").classList.contains("hidden"))renderAdmin()}catch(e){toast(e.message)}}
-async function initBackend(){renderAuth();try{let auth=await apiFetch("/api/auth/me");currentUser=auth.user;if(currentUser){await loadWishlist();account={name:currentUser.name||"",roblox:currentUser.roblox||"",contact:currentUser.contact||""};renderAuth();await loadServerOrders()}let data=await apiFetch("/api/listings");if(Array.isArray(data.listings)){houses=data.listings;renderFilters();renderHouses()}}catch(e){$("authMessage").textContent="Account services are temporarily unavailable. Please try again later or contact the site administrator."}}
+async function initBackend(){renderAuth();try{let auth=await apiFetch("/api/auth/me");currentUser=auth.user;if(currentUser){await loadWishlist();account={name:currentUser.name||"",roblox:currentUser.roblox||"",contact:currentUser.contact||""};renderAuth();await loadServerOrders()}else{renderAuth()}}catch(e){$("authMessage").textContent="Account services are temporarily unavailable. Please try again later or contact the site administrator."}try{let data=await apiFetch("/api/listings");if(Array.isArray(data.listings)){houses=data.listings;renderFilters();renderHouses()}}catch(e){toast("House listings are temporarily unavailable. Please refresh in a moment.")}}
 function save(){localStorage.setItem("petal_house_cart",JSON.stringify(cart))}
 let placingOrder=false,orderKey=null;
 const fmtDate=s=>{try{return new Intl.DateTimeFormat(undefined,{dateStyle:"medium",timeStyle:"short"}).format(new Date(s))}catch{return String(s??"")}};
@@ -150,8 +150,17 @@ function renderNotifications(){
   $("notificationList").innerHTML=notifItems.length?notifItems.map(n=>`<button class="panel notif${n.read?"":" unread"}" data-link="${esc(n.link)}"><span>${esc(n.body)}</span><small class="muted">${esc(fmtDate(n.date))}</small></button>`).join(""):'<div class="empty">No notifications yet ♡</div>';
 }
 function openLink(link){
-  if(link.startsWith("messages:")){navigate("messages");openThread(Number(link.split(":")[1]))}
-  else if(link)navigate(link);
+  if(typeof link!=="string"||!link)return navigate("shop");
+  if(link.startsWith("messages:")){
+    const partnerId=Number(link.slice("messages:".length));
+    if(Number.isSafeInteger(partnerId)&&partnerId>0){navigate("messages");openThread(partnerId)}
+    else navigate("messages");
+    return;
+  }
+  // Custom-house requests are submitted from the buyer flow; there is no separate buyer page.
+  if(link==="custom-requests")return navigate("account");
+  if(["shop","cart","orders","seller","account","admin","notifications","messages"].includes(link))return navigate(link);
+  navigate("shop");
 }
 $("notificationList").addEventListener("click",e=>{const b=e.target.closest("[data-link]");if(b)openLink(b.dataset.link)});
 $("markAllRead").addEventListener("click",async()=>{try{await apiFetch("/api/notifications/read-all",{method:"POST",body:"{}"});await refreshNotifications()}catch(e){toast(e.message)}});
@@ -184,7 +193,7 @@ $("chatForm").addEventListener("submit",async e=>{
   try{await apiFetch("/api/messages",{method:"POST",body:JSON.stringify({recipientId:activePartner,body})});input.value="";await loadChat(activePartner,true);loadThreads()}catch(err){toast(err.message)}
 });
 // Keep alerts and an open conversation fresh without reloading the page.
-setInterval(()=>{if(!currentUser)return;refreshNotifications();if(currentView==="messages"&&activePartner)loadChat(activePartner).catch(()=>{})},15000);
+setInterval(()=>{if(!currentUser)return;refreshNotifications();if(currentView==="messages"){loadThreads();if(activePartner)loadChat(activePartner).catch(()=>{})}},15000);
 setTimeout(refreshNotifications,800);
 renderFilters();renderHouses();updateCount();initBackend();
 
