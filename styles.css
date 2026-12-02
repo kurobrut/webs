@@ -801,3 +801,8 @@ button:disabled{opacity:.55;cursor:not-allowed;transform:none!important}
 .profile-photo-controls .softbtn{min-height:38px}
 .profile-photo-controls small{flex-basis:100%}
 @media(max-width:600px){.profile-avatar{width:64px;height:64px;flex-basis:64px}.profile-identity{gap:11px}.profile-photo-controls{gap:8px}}
+
+/* Kalista mascot replaces the generic homepage house glyph */
+.welcome-banner-mascot{background:radial-gradient(circle,#fff 0 35%,#ffe8f1 36% 68%,#f4eaff 69%);overflow:visible}
+.welcome-banner-mascot>img{display:block;width:100%;height:100%;max-width:145px;max-height:145px;object-fit:contain;filter:drop-shadow(0 5px 8px rgba(132,77,105,.14))}
+@media(max-width:640px){.welcome-banner-mascot>img{max-width:82px;max-height:82px}}
