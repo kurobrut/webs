@@ -502,8 +502,7 @@ $("chatForm").addEventListener("submit",async e=>{
   const input=$("chatInput"),sendButton=$("chatForm").querySelector('button[type="submit"]'),caption=input.value.trim();
   if(!activePartner)return toast("Pick someone to talk to first");
   if(!caption&&!pendingChatPhoto)return;
-  const body=pendingChatPhoto?"KH_IMAGE:"+pendingChatPhoto+(caption?"
-"+caption:""):caption;
+  const body=pendingChatPhoto?"KH_IMAGE:"+pendingChatPhoto+(caption?"\n"+caption:""):caption;
   try{sendButton.disabled=true;sendButton.textContent="Sending…";await apiFetch("/api/messages",{method:"POST",body:JSON.stringify({recipientId:activePartner,body})});input.value="";$("chatPhoto").value="";pendingChatPhoto="";$("chatPhotoPreview").classList.add("hidden");$("chatPhotoPreview").innerHTML="";await loadChat(activePartner,true);await loadThreads()}catch(err){toast(err.message)}finally{sendButton.disabled=false;sendButton.textContent="Send ♡"}
 });
 // Keep alerts and an open conversation fresh without reloading the page.
