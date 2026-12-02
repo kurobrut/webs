@@ -209,7 +209,7 @@ async function loadAnnouncements(){
 async function loadAdminAnnouncements(){
  const panel=$("adminAnnouncementList");if(!panel||currentUser?.role!=="admin")return;
  try{const data=await apiFetch("/api/admin/announcements");const list=data.announcements||[];
- panel.innerHTML=list.length?list.map(a=>'<article class="admin-record announcement-admin-record"><div><b>'+esc(a.title)+'</b><span class="tag">'+(a.published?'Published':'Draft')+'</span>'+(a.pinned?'<span class="tag">Pinned</span>':'')+'</div><p class="announcement-admin-body">'+esc(a.body)+'</p><small class="muted">'+esc(a.category)+' · '+esc(fmtDate(a.date))+'</small><div class="row" style="justify-content:flex-start;flex-wrap:wrap"><button class="softbtn" type="button" onclick="editAnnouncement('+Number(a.id)+')">Edit</button><button class="softbtn" type="button" onclick="toggleAnnouncement('+Number(a.id)+','+(!a.published)+')">'+(a.published?'Unpublish':'Publish')+'</button><button class="danger" type="button" onclick="deleteAnnouncement('+Number(a.id)+')">Delete</button></div></article>').join(""):'<p class="muted">No announcements yet. Create your first announcement above.</p>';
+ panel.innerHTML=list.length?list.map(a=>'<article class="admin-record announcement-admin-record"><div><b>'+esc(a.title)+'</b><span class="tag">'+(a.published?'Published':'Draft')+'</span>'+(a.pinned?'<span class="tag">Pinned</span>':'')+'</div><p class="announcement-admin-body">'+esc(a.body)+'</p><small class="muted">'+esc(a.category)+' · '+esc(fmtDate(a.date))+'</small><div class="row" style="justify-content:flex-start;flex-wrap:wrap"><button class="softbtn" type="button" onclick="editAnnouncement('+Number(a.id)+')">Edit</button><button class="softbtn" type="button" onclick="toggleAnnouncement('+Number(a.id)+','+(!a.published)+')">'+(a.published?'Unpublish':'Publish')+'</button><button class="danger" type="button" onclick="deleteAnnouncement('+Number(a.id)+')">Remove announcement</button></div></article>').join(""):'<p class="muted">No announcements yet. Create your first announcement above.</p>';
  }catch(e){panel.innerHTML='<p class="muted">'+esc(e.message)+'</p>'}
 }
 async function editAnnouncement(id){
@@ -225,7 +225,7 @@ async function toggleAnnouncement(id,published){
  catch(e){toast(e.message)}
 }
 async function deleteAnnouncement(id){
- if(!confirm("Delete this announcement permanently?"))return;
+ if(!confirm("Remove this announcement permanently? It will no longer appear to buyers. This cannot be undone."))return;
  try{await apiFetch("/api/admin/announcements/"+id,{method:"DELETE",body:"{}"});await Promise.all([loadAdminAnnouncements(),loadAnnouncements()]);toast("Announcement deleted ♡")}
  catch(e){toast(e.message)}
 }
