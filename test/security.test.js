@@ -77,3 +77,22 @@ test('password and JSON input validation enforce limits', () => {
   assert.throws(() => u.parseJson('{bad json}', 20), (error) => error.status === 400);
   assert.throws(() => u.parseJson('{"long":"this is too long"}', 5), (error) => error.status === 413);
 });
+
+test('pre-parsed request bodies are still size-limited', async () => {
+  await assert.rejects(
+    u.readBody({ body: { message: 'x'.repeat(100) } }, 20),
+    (error) => error.status === 413,
+  );
+});
+
+test('API responses are explicitly non-cacheable', () => {
+  const headers = {};
+  const response = {
+    setHeader(name, value) { headers[name.toLowerCase()] = value; },
+    end(body) { this.body = body; },
+  };
+  u.send(response, 200, { ok: true });
+  assert.match(headers['cache-control'], /no-store/);
+  assert.equal(headers['x-content-type-options'], 'nosniff');
+  assert.equal(headers['x-frame-options'], 'DENY');
+});
