@@ -1019,3 +1019,128 @@ button:disabled{opacity:.55;cursor:not-allowed;transform:none!important}
   .nav>.brand{font-size:15px!important;letter-spacing:-.4px!important}
   .nav>.brand small{font-size:9px!important}
 }
+
+
+/* Kalista mobile storefront refresh: homepage hero and compact two-column house cards */
+@media(max-width:600px){
+  #shopView{overflow:hidden}
+  #shopView .welcome-banner{
+    position:relative;
+    display:grid;
+    grid-template-columns:minmax(0,1fr) 94px;
+    align-items:center;
+    gap:8px;
+    min-height:0;
+    margin:14px 0 23px;
+    padding:22px 16px;
+    border:1px solid #f0d8e4;
+    border-radius:23px;
+    background:linear-gradient(135deg,#fff0f5 0%,#fffafc 55%,#f2edff 100%);
+    box-shadow:0 7px 22px rgba(140,77,111,.09);
+  }
+  #shopView .welcome-banner-copy{min-width:0;position:relative;z-index:1}
+  #shopView .welcome-kicker{font-size:8px;letter-spacing:1.25px;line-height:1.5}
+  #shopView .welcome-banner h1{
+    max-width:100%;
+    margin:7px 0 9px;
+    font:800 clamp(25px,7.2vw,34px)/1.04 "Baloo 2","Trebuchet MS",sans-serif;
+    letter-spacing:-.8px;
+    overflow-wrap:normal;
+  }
+  #shopView .welcome-banner h1 span{color:#b64c7c}
+  #shopView .welcome-banner p{max-width:34ch;margin:0 0 13px;font-size:11px;line-height:1.55;color:#806b7b}
+  #shopView .welcome-cta{min-height:39px;padding:9px 13px;border-radius:999px;font-size:11px;gap:9px}
+  #shopView .welcome-banner-art{
+    width:90px;height:110px;min-width:0;
+    display:grid;place-items:center;
+    justify-self:center;align-self:center;
+    border-radius:50%;
+  }
+  #shopView .welcome-banner-mascot>img{width:100%;height:100%;max-width:90px;max-height:100px;object-fit:contain}
+  #shopView .welcome-sparkle,#shopView .welcome-heart{font-size:18px}
+  #shopView .featured-section{margin:22px 0 28px}
+  #shopView .featured-heading{align-items:center;gap:8px;margin-bottom:11px}
+  #shopView .featured-heading h2{font-size:clamp(19px,5.4vw,23px);line-height:1.15}
+  #shopView .featured-heading button{font-size:11px;white-space:nowrap}
+  #shopView .featured-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  #shopView .featured-card{border-radius:15px;box-shadow:0 3px 12px rgba(108,36,64,.08)}
+  #shopView .featured-cover{height:clamp(105px,31vw,145px)}
+  #shopView .featured-heart{top:7px;right:7px;width:30px;height:30px;font-size:20px}
+  #shopView .featured-info{padding:8px 9px 10px;gap:3px}
+  #shopView .featured-info b{font-size:12px}
+  #shopView .featured-info strong{font-size:16px}
+  #listingSection{margin-top:25px}
+  #listingSection .sectionhead{display:grid;gap:11px;margin-bottom:10px}
+  #listingSection .sectionhead h2{font-size:27px}
+  #listingSection .tools{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+  #listingSection .tools #search{grid-column:1/-1}
+  #listingSection .tools .field{width:100%;min-width:0;min-height:42px;padding:8px 10px;font-size:13px}
+  #listingSection .filters{padding:3px 0 12px;gap:6px}
+  #listingSection .filter{padding:7px 10px;font-size:10px}
+  #listingSection .grid{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    align-items:stretch;
+    gap:11px;
+  }
+  #listingSection .house{
+    min-width:0;height:100%;
+    border:1px solid #f0dce6;
+    border-radius:16px;
+    box-shadow:0 3px 11px rgba(108,36,64,.075);
+    overflow:hidden;
+  }
+  #listingSection .cover{height:clamp(105px,31vw,145px);min-height:0}
+  #listingSection .cover img{object-fit:cover}
+  #listingSection .ribbon{top:7px;left:7px;padding:4px 7px;font-size:8px}
+  #listingSection .count{right:6px;bottom:6px;padding:3px 6px;font-size:8px}
+  #listingSection .housebody{gap:6px;padding:9px;min-width:0}
+  #listingSection .meta{gap:4px;flex-wrap:nowrap;overflow:hidden}
+  #listingSection .tag{padding:3px 6px;font-size:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:50%}
+  #listingSection .housebody h3{font-size:15px;line-height:1.15;overflow-wrap:anywhere}
+  #listingSection .desc{
+    display:-webkit-box;
+    -webkit-box-orient:vertical;
+    -webkit-line-clamp:2;
+    overflow:hidden;
+    min-height:0;
+    font-size:10px;
+    line-height:1.4;
+  }
+  #listingSection .housebody>.row{align-items:flex-start;flex-direction:column;gap:1px}
+  #listingSection .price{font-size:16px;line-height:1.2}
+  #listingSection .housebody>.row small{font-size:9px}
+  #listingSection .listing-quantity{font-size:10px;gap:4px}
+  #listingSection .listing-quantity .field{width:52px;min-height:32px;padding:4px 5px;font-size:12px}
+  #listingSection .houseactions{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:5px;
+    margin-top:3px;
+  }
+  #listingSection .houseactions button{
+    min-width:0;min-height:36px;
+    padding:6px 4px;
+    border-radius:9px;
+    font-size:9px;
+    line-height:1.15;
+    white-space:normal;
+    overflow-wrap:anywhere;
+  }
+  #listingSection .houseactions button:last-child{grid-column:1/-1}
+  #listingSection .houseactions .btn{box-shadow:none}
+  #listingSection .house-pagination{margin-top:14px}
+  #shopView .custom-request-section{margin:28px 0 10px;padding:18px;border-radius:19px;gap:14px}
+  #shopView .custom-request-section h2{font-size:24px}
+}
+@media(max-width:380px){
+  #shopView .welcome-banner{grid-template-columns:minmax(0,1fr) 76px;padding:18px 12px;gap:5px}
+  #shopView .welcome-banner-art{width:74px;height:92px}
+  #shopView .welcome-banner-mascot>img{max-width:76px;max-height:86px}
+  #shopView .welcome-banner h1{font-size:25px}
+  #shopView .welcome-banner p{font-size:10px}
+  #listingSection .grid{gap:8px}
+  #listingSection .housebody{padding:8px}
+  #listingSection .housebody h3{font-size:14px}
+  #listingSection .houseactions button{font-size:8px}
+}
