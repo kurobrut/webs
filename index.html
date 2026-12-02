@@ -14,7 +14,7 @@
 <body>
 <header class="header"><nav class="nav">
 <a class="brand" href="/" aria-label="Kalista Houses home">Kalista Houses<small>the house boutique ♡</small></a>
-<div class="links"><button class="active" data-view="shop">Shop</button><button class="hidden" data-view="orders" data-roles="buyer">Orders</button><button class="hidden" data-view="messages" data-roles="signedin">Messages</button><button class="hidden" data-view="seller" data-roles="seller,admin">Seller</button><button class="hidden" data-view="account" id="profileNav">Profile</button><button class="hidden" data-view="admin" data-roles="admin">Admin</button><button class="hidden" data-view="notifications" data-roles="signedin">Alerts <b id="notifCount" class="hidden">0</b></button></div><div class="auth-nav" id="guestNav"><button class="nav-login" onclick="openAuth('login')">Log in</button><button class="nav-signup" onclick="openAuth('register')">Create account</button></div><div class="auth-nav hidden" id="memberNav"><button class="nav-login" data-view="account">My account</button></div><button class="softbtn" onclick="openCart()">Cart <b id="cartCount">0</b></button>
+<div class="links"><button class="active" data-view="shop">Shop</button><button class="hidden" data-view="orders" data-roles="buyer">Orders</button><button class="hidden" data-view="messages" data-roles="signedin">Messages</button><button data-view="vouches">Vouch Shop</button><button class="hidden" data-view="seller" data-roles="seller,admin">Seller</button><button class="hidden" data-view="account" id="profileNav">Profile</button><button class="hidden" data-view="admin" data-roles="admin">Admin</button><button class="hidden" data-view="notifications" data-roles="signedin">Alerts <b id="notifCount" class="hidden">0</b></button></div><div class="auth-nav" id="guestNav"><button class="nav-login" onclick="openAuth('login')">Log in</button><button class="nav-signup" onclick="openAuth('register')">Create account</button></div><div class="auth-nav hidden" id="memberNav"><button class="nav-login" data-view="account">My account</button></div><button class="softbtn" onclick="openCart()">Cart <b id="cartCount">0</b></button>
 </nav></header>
 <main class="wrap">
 <section id="shopView">
@@ -30,11 +30,24 @@
 
 <section id="cartView" class="hidden"><div class="sectionhead"><div><div class="eyebrow">saved for later</div><h2>Your cart</h2></div><button class="plain" onclick="navigate('shop')">← Keep browsing</button></div><div class="two"><div class="panel" id="cartLines"></div><div class="panel stack"><h3>Order summary</h3><div class="row"><span class="muted">Subtotal</span><b id="subtotal">₱0.00</b></div><div class="row"><b>Total</b><strong class="price" id="total">₱0.00</strong></div><div class="notice">This is a request for a pre-built house. The seller will contact you to arrange an in-game meeting and complete the handoff manually. No automatic delivery or payment processing occurs here.</div><button class="btn" onclick="checkout()">Request checkout ♡</button></div></div></section>
 <section id="messagesView" class="hidden">
-<div class="sectionhead"><div><div class="eyebrow">talk here</div><h2>Messages</h2></div></div>
-<div class="two msgwrap">
-<aside class="panel"><div class="stack" id="threadList"></div><h3 style="margin:16px 0 8px;font-size:15px">Start a conversation</h3><div class="stack" id="contactList"></div></aside>
-<div class="panel msgpane"><div class="row"><b id="chatTitle">Pick someone to talk to</b></div><div class="chatlog" id="chatLog"></div><form class="chatform" id="chatForm" autocomplete="off"><input class="field" id="chatInput" maxlength="2000" placeholder="Write a message…"><button class="btn" type="submit">Send</button></form></div>
+<div class="sectionhead"><div><div class="eyebrow">your conversations</div><h2>Messages</h2><p class="muted">Talk with sellers about your order, handoff and payment arrangements.</p></div></div>
+<div class="messenger-layout">
+<aside class="messenger-sidebar">
+  <div class="messenger-sidehead"><div><b>Inbox</b><small>Recent conversations</small></div><span class="inbox-sparkle">♡</span></div>
+  <input class="field" id="threadSearch" type="search" placeholder="Search conversations…" aria-label="Search conversations">
+  <div class="stack" id="threadList"></div>
+  <div class="contact-section"><h3>Start a conversation</h3><p class="muted">People connected to your orders and site support.</p><div class="contact-grid" id="contactList"></div></div>
+</aside>
+<div class="messenger-main">
+  <div class="messenger-chathead"><div class="chat-avatar">♡</div><div><b id="chatTitle">Choose a conversation</b><small>Private marketplace chat</small></div></div>
+  <div class="chatlog" id="chatLog"><div class="chat-empty"><span>♡</span><b>Your messages, all in one place</b><small>Select a conversation to view your chat.</small></div></div>
+  <form class="chatform" id="chatForm" autocomplete="off"><input class="field" id="chatInput" maxlength="2000" placeholder="Write a message…" aria-label="Write a message"><button class="btn" type="submit">Send ♡</button></form>
 </div>
+</div>
+</section>
+<section id="vouchesView" class="hidden">
+  <div class="vouch-hero"><span class="hero-kicker">REAL WORDS FROM OUR COMMUNITY</span><h2>Vouch Shop ♡</h2><p>Kind words from buyers who have received their house builds and completed their handoffs.</p></div>
+  <div id="vouchList" class="vouch-grid"><div class="empty">Loading vouches…</div></div>
 </section>
 <section id="notificationsView" class="hidden">
 <div class="sectionhead"><div><div class="eyebrow">updates</div><h2>Notifications</h2></div><button class="softbtn" id="markAllRead">Mark all read</button></div>
@@ -46,20 +59,20 @@
 <section id="adminView" class="hidden admin-shell">
 <div class="admin-heading"><div><span class="admin-kicker">KALISTA HOUSES / ADMIN</span><h2>Store dashboard</h2><p>Manage your houses and customer orders.</p></div><span class="admin-role">Administrator</span></div>
 <div class="stats admin-stats" id="stats"></div>
-<div class="admin-tabs"><button class="active" onclick="adminTab('overview',this)">Overview</button><button onclick="adminTab('listings',this)">House listings</button><button onclick="adminTab('orders',this)">Orders</button><button onclick="adminTab('reviews',this)">Reviews</button><button onclick="adminTab('requests',this)">Custom requests</button></div>
+<div class="admin-tabs"><button class="active" onclick="adminTab('overview',this)">Overview</button><button onclick="adminTab('listings',this)">House listings</button><button onclick="adminTab('orders',this)">Orders</button><button onclick="adminTab('vouches',this)">Vouch Shop</button><button onclick="adminTab('requests',this)">Custom requests</button></div>
 <div id="overviewTab" class="admin-panel"><div class="admin-panel-head"><div><h3>Store activity</h3><p>Your current listings and customer requests.</p></div><button class="btn" onclick="adminTab('listings',document.querySelector('.admin-tabs button:nth-child(2)'))">Add a house</button></div><div id="adminInsights" class="admin-insights"><p class="muted">Loading store activity…</p></div></div>
 <div id="listingsTab" class="admin-panel hidden"><div class="admin-panel-head"><div><h3>House listings</h3><p>Add a house or remove an existing listing.</p></div></div><div class="admin-form"><div class="formgrid">
 <label>House name<input class="field" id="hName" placeholder="e.g. Pink Palace"></label><label>Price (PHP)<input class="field" id="hPrice" type="number" min="1" step="1" placeholder="299"></label>
 <label>House type<select class="field" id="hType"><option>Family House</option><option>Modern Mansion</option><option>Tiny Home</option><option>Glitched House</option><option>Other</option></select></label><label>Theme<input class="field" id="hTheme" placeholder="Coquette, modern, cottage…"></label>
 <label class="full">Description<textarea class="field" id="hDesc" placeholder="A short description of this house…"></textarea></label><label class="full">House photos<input class="field" id="hImages" type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple><small class="muted">Up to 8 photos; each original can be up to 5 MB. Photos are optimized before upload.</small></label>
 </div><div class="previewstrip" id="uploadPreview"></div><small class="upload-status" id="uploadStatus" role="status" aria-live="polite"></small><button class="btn" style="width:max-content" onclick="addHouse()">Publish house</button></div><div class="admin-list-head"><h3>Current houses</h3><span class="muted">Manage your shop inventory</span></div><div id="inventory" class="admin-inventory"></div></div>
-<div id="ordersTab" class="admin-panel hidden"><div class="admin-panel-head"><div><h3>Customer orders</h3><p>Review requests and update their status.</p></div></div><div id="adminOrders"></div></div><div id="reviewsTab" class="admin-panel hidden"><div class="admin-panel-head"><div><h3>Review moderation</h3><p>Approve customer reviews before they appear publicly.</p></div></div><div id="adminReviews"></div></div><div id="requestsTab" class="admin-panel hidden"><div class="admin-panel-head"><div><h3>Custom house requests</h3><p>Review buyer ideas and contact preferences.</p></div></div><div id="adminRequests"></div></div>
+<div id="ordersTab" class="admin-panel hidden"><div class="admin-panel-head"><div><h3>Customer orders</h3><p>Review requests and update their status.</p></div></div><div id="adminOrders"></div></div><div id="vouchesTab" class="admin-panel hidden"><div class="admin-panel-head"><div><h3>Vouch moderation</h3><p>Approve genuine vouches from completed customer orders.</p></div></div><div id="adminVouches"></div></div><div id="requestsTab" class="admin-panel hidden"><div class="admin-panel-head"><div><h3>Custom house requests</h3><p>Review buyer ideas and contact preferences.</p></div></div><div id="adminRequests"></div></div>
 </section>
 
 <div class="footer">Kalista Houses ♡</div>
 </main>
 <div id="overlay"></div><div id="toast" class="toast hidden"></div>
-<script src="/app.js?v=20261202-8"></script>
+<script src="/app.js?v=20261202-9"></script>
 </body></html>
 
 
