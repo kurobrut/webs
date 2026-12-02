@@ -1242,3 +1242,29 @@ button:disabled{opacity:.55;cursor:not-allowed;transform:none!important}
  .vouch-grid{grid-template-columns:1fr}.site-confirm-card{padding:20px 15px}
 }
 @media(min-width:601px) and (max-width:900px){.admin-tabs{display:flex;flex-wrap:wrap;gap:7px}.admin-tabs button{padding:9px 12px;font-size:12px}}
+
+
+/* Live account presence and public shop availability */
+.presence-label{display:inline-flex;align-items:center;gap:5px;color:#8b7b84;font-size:11px;font-weight:700;line-height:1.35}
+.presence-label i,.shop-status-dot{width:8px;height:8px;flex:0 0 8px;border-radius:50%;background:#aaa;display:inline-block}
+.presence-label.is-online{color:#25865c}
+.presence-label.is-online i,.status-open .shop-status-dot{background:#35ad75;box-shadow:0 0 0 3px #35ad751c}
+.profile-identity .presence-label{display:flex;margin-top:6px}
+.thread-copy .presence-label{display:flex;margin-top:3px}
+.contact-choice .presence-label{display:flex;margin-left:38px;margin-top:2px}
+.shop-status-banner{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 18px;padding:12px 16px;border:1px solid #dceee4;border-radius:14px;background:#f3fbf6;color:#426653;font-size:12px}
+.shop-status-banner strong{font-size:13px;color:#315d45}
+.shop-status-banner>span:last-child{color:#71877a}
+.shop-status-banner.status-busy{border-color:#f2e5c9;background:#fffaf0;color:#866a37}
+.shop-status-banner.status-busy .shop-status-dot{background:#d7a33c}
+.shop-status-banner.status-busy strong{color:#805f25}
+.shop-status-banner.status-closed{border-color:#f0d8df;background:#fff5f7;color:#96546a}
+.shop-status-banner.status-closed .shop-status-dot{background:#cc6685}
+.shop-status-banner.status-closed strong{color:#93435e}
+.shop-status-admin{display:grid;gap:12px;margin:0 0 22px;padding:16px;border:1px solid #eadfe3;border-radius:14px;background:#fff9fc}
+.shop-status-admin h3{margin:0;color:#594653;font:500 19px Georgia,serif}
+.shop-status-admin p{margin:3px 0;color:#887985;font-size:12px}
+.shop-status-fields{display:grid;grid-template-columns:minmax(180px,.8fr) minmax(220px,1.4fr) auto;align-items:end;gap:10px}
+.shop-status-fields label{display:grid;gap:5px;font-size:12px;font-weight:800;color:#725d69}
+.shop-status-fields .btn{min-height:42px;white-space:nowrap}
+@media(max-width:650px){.shop-status-banner{align-items:flex-start;gap:7px;padding:11px 12px}.shop-status-banner>span:last-child{flex-basis:100%;padding-left:18px}.shop-status-fields{grid-template-columns:1fr}.shop-status-fields .btn{width:100%}}
