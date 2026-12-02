@@ -30,9 +30,9 @@ jobs:
         run: |
           set -euo pipefail
           docker run --rm -e DATABASE_URL="$NEON_DATABASE_URL" \
-            -v "$RUNNER_TEMP:/backup" postgres:17 \
+            -v "$RUNNER_TEMP:/backup" postgres:18 \
             sh -lc 'pg_dump "$DATABASE_URL" --format=custom --no-owner --no-acl --file=/backup/kalista-houses.dump'
-          docker run --rm -v "$RUNNER_TEMP:/backup" postgres:17 \
+          docker run --rm -v "$RUNNER_TEMP:/backup" postgres:18 \
             pg_restore --list /backup/kalista-houses.dump >/dev/null
           test -s "$RUNNER_TEMP/kalista-houses.dump"
 
