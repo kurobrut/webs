@@ -56,7 +56,10 @@ function navigateFromLocation(){
   else navigate("shop",{fromPop:true});
 }
 window.addEventListener("popstate",navigateFromLocation);
-document.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>navigate(b.dataset.view));
+const mobileMenuToggle=$("mobileMenuToggle");
+function closeMobileMenu(){document.querySelector(".nav")?.classList.remove("mobile-menu-open");mobileMenuToggle?.setAttribute("aria-expanded","false");mobileMenuToggle?.setAttribute("aria-label","Open menu")}
+mobileMenuToggle?.addEventListener("click",()=>{const open=document.querySelector(".nav")?.classList.toggle("mobile-menu-open");mobileMenuToggle.setAttribute("aria-expanded",String(!!open));mobileMenuToggle.setAttribute("aria-label",open?"Close menu":"Open menu")});
+document.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>{navigate(b.dataset.view);closeMobileMenu()});
 function renderFilters(){
   let types=["All",...new Set(houses.map(h=>h.type))];
   $("filters").innerHTML=types.map(t=>'<button class="filter '+(filter===t?"active":"")+'" data-filter="'+esc(t)+'">'+esc(t)+'</button>').join("");
