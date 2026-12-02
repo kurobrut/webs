@@ -33,11 +33,11 @@ function navigate(v,options={}){
   if(v==="messages")loadThreads();if(v==="notifications")refreshNotifications();if(v==="cart")renderCart();
   if(v==="orders"){renderOrders();loadServerOrders()}
   if(v==="seller"){renderSeller();loadServerOrders();if(subpage==="listings")sellerTab("listings",document.querySelector(".seller-tabs button:nth-child(2)"));if(subpage==="new")sellerTab("new",document.querySelector(".seller-tabs button:nth-child(3)"))}
-  if(v==="admin"){renderAdmin();loadServerOrders();if(subpage)adminTab(subpage,document.querySelector('.admin-tabs button[onclick*="adminTab(\\''+subpage+'\\'"]'))}
+  if(v==="admin"){renderAdmin();loadServerOrders();if(subpage){const tabIndex={listings:1,orders:2,reviews:3,requests:4}[subpage];adminTab(subpage,document.querySelectorAll(".admin-tabs button")[tabIndex])}}
   if(v==="account")renderAuth();
 }
 function navigateFromLocation(){
-  const path=window.location.pathname.replace(/\\/+$/,"")||"/";
+  const path=window.location.pathname.replace(/\/+$/,"")||"/";
   if(path==="/houses"){navigate("shop",{fromPop:true});$("listingSection")?.scrollIntoView()}
   else if(path==="/profile")navigate("account",{fromPop:true});
   else if(path==="/cart")navigate("cart",{fromPop:true});
