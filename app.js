@@ -16,7 +16,42 @@ let placingOrder=false,orderKey=null;
 const fmtDate=s=>{try{return new Intl.DateTimeFormat(undefined,{dateStyle:"medium",timeStyle:"short"}).format(new Date(s))}catch{return String(s??"")}};
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function toast(t){$("toast").textContent=t;$("toast").classList.remove("hidden");setTimeout(()=>$("toast").classList.add("hidden"),2300)}
-function navigate(v){if((v==="messages"||v==="notifications")&&!currentUser){toast("Sign in to use messages and alerts");v="account"}if(v==="orders"&&currentUser&&currentUser.role!=="buyer"){toast("My orders is for customer accounts");v="shop"}if(v==="seller"&&!["seller","admin"].includes(currentUser?.role)){toast("Sign in with a seller account to open the inbox");v="account"}if(v==="admin"&&currentUser?.role!=="admin"){toast("Admin sign-in required");v="account"}if(v==="orders"&&!currentUser){toast("Sign in to view your orders");v="account"}currentView=v;["shop","cart","orders","seller","account","admin","messages","notifications"].forEach(x=>$(x+"View").classList.toggle("hidden",x!==v));document.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===v));if(v==="messages")loadThreads();if(v==="notifications")refreshNotifications();if(v==="cart")renderCart();if(v==="orders"){renderOrders();loadServerOrders()}if(v==="seller"){renderSeller();loadServerOrders()}if(v==="admin"){renderAdmin();loadServerOrders()}if(v==="account")renderAuth()}
+const routePaths={shop:"/",cart:"/cart",orders:"/orders",seller:"/seller",account:"/profile",admin:"/admin",messages:"/messages",notifications:"/notifications"};
+function routeForView(view,subpage=""){if(view==="seller"&&subpage==="listings")return "/seller/listings";if(view==="seller"&&subpage==="new")return "/seller/listings/new";if(view==="admin"&&subpage)return "/admin/"+subpage;return routePaths[view]||"/"}
+function navigate(v,options={}){
+  let subpage=options.subpage||"";
+  if((v==="messages"||v==="notifications")&&!currentUser){toast("Sign in to use messages and alerts");v="account";subpage=""}
+  if(v==="orders"&&currentUser&&currentUser.role!=="buyer"){toast("My orders is for customer accounts");v="shop";subpage=""}
+  if(v==="seller"&&!["seller","admin"].includes(currentUser?.role)){toast("Sign in with a seller account to open the inbox");v="account";subpage=""}
+  if(v==="admin"&&currentUser?.role!=="admin"){toast("Admin sign-in required");v="account";subpage=""}
+  if(v==="orders"&&!currentUser){toast("Sign in to view your orders");v="account";subpage=""}
+  const target=routeForView(v,subpage);
+  if(!options.fromPop&&window.location.pathname!==target){const method=options.replace?"replaceState":"pushState";history[method]({view:v,subpage}, "", target)}
+  currentView=v;
+  ["shop","cart","orders","seller","account","admin","messages","notifications"].forEach(x=>$(x+"View")?.classList.toggle("hidden",x!==v));
+  document.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===v));
+  if(v==="messages")loadThreads();if(v==="notifications")refreshNotifications();if(v==="cart")renderCart();
+  if(v==="orders"){renderOrders();loadServerOrders()}
+  if(v==="seller"){renderSeller();loadServerOrders();if(subpage==="listings")sellerTab("listings",document.querySelector(".seller-tabs button:nth-child(2)"));if(subpage==="new")sellerTab("new",document.querySelector(".seller-tabs button:nth-child(3)"))}
+  if(v==="admin"){renderAdmin();loadServerOrders();if(subpage)adminTab(subpage,document.querySelector('.admin-tabs button[onclick*="adminTab(\\''+subpage+'\\'"]'))}
+  if(v==="account")renderAuth();
+}
+function navigateFromLocation(){
+  const path=window.location.pathname.replace(/\\/+$/,"")||"/";
+  if(path==="/houses"){navigate("shop",{fromPop:true});$("listingSection")?.scrollIntoView()}
+  else if(path==="/profile")navigate("account",{fromPop:true});
+  else if(path==="/cart")navigate("cart",{fromPop:true});
+  else if(path==="/orders")navigate("orders",{fromPop:true});
+  else if(path==="/messages")navigate("messages",{fromPop:true});
+  else if(path==="/notifications")navigate("notifications",{fromPop:true});
+  else if(path==="/seller")navigate("seller",{fromPop:true});
+  else if(path==="/seller/listings")navigate("seller",{fromPop:true,subpage:"listings"});
+  else if(path==="/seller/listings/new")navigate("seller",{fromPop:true,subpage:"new"});
+  else if(path==="/admin")navigate("admin",{fromPop:true});
+  else if(path.startsWith("/admin/")){const tab=path.slice(7);navigate("admin",{fromPop:true,subpage:["listings","orders","reviews","requests"].includes(tab)?tab:"overview"})}
+  else navigate("shop",{fromPop:true});
+}
+window.addEventListener("popstate",navigateFromLocation);
 document.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>navigate(b.dataset.view));
 function renderFilters(){
   let types=["All",...new Set(houses.map(h=>h.type))];
@@ -210,7 +245,7 @@ $("chatForm").addEventListener("submit",async e=>{
 // Keep alerts and an open conversation fresh without reloading the page.
 setInterval(()=>{if(!currentUser)return;refreshNotifications();if(currentView==="messages"){loadThreads();if(activePartner)loadChat(activePartner).catch(()=>{})}},15000);
 setTimeout(refreshNotifications,800);
-renderFilters();renderHouses();updateCount();initBackend();
+renderFilters();renderHouses();updateCount();initBackend().then(navigateFromLocation);
 
 
 
