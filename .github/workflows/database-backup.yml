@@ -1,0 +1,60 @@
+name: Encrypted Neon database backup
+
+on:
+  schedule:
+    - cron: "0 19 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: neon-database-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check backup secrets
+        env:
+          NEON_DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
+          BACKUP_ENCRYPTION_KEY: ${{ secrets.BACKUP_ENCRYPTION_KEY }}
+        run: |
+          test -n "$NEON_DATABASE_URL" || (echo "Missing NEON_DATABASE_URL repository secret." && exit 1)
+          test -n "$BACKUP_ENCRYPTION_KEY" || (echo "Missing BACKUP_ENCRYPTION_KEY repository secret." && exit 1)
+
+      - name: Dump and verify PostgreSQL database
+        env:
+          NEON_DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
+        run: |
+          set -euo pipefail
+          docker run --rm -e DATABASE_URL="$NEON_DATABASE_URL" \
+            -v "$RUNNER_TEMP:/backup" postgres:17 \
+            sh -lc 'pg_dump "$DATABASE_URL" --format=custom --no-owner --no-acl --file=/backup/kalista-houses.dump'
+          docker run --rm -v "$RUNNER_TEMP:/backup" postgres:17 \
+            pg_restore --list /backup/kalista-houses.dump >/dev/null
+          test -s "$RUNNER_TEMP/kalista-houses.dump"
+
+      - name: Encrypt backup
+        env:
+          BACKUP_ENCRYPTION_KEY: ${{ secrets.BACKUP_ENCRYPTION_KEY }}
+        run: |
+          set -euo pipefail
+          openssl enc -aes-256-cbc -salt -pbkdf2 -iter 250000 \
+            -in "$RUNNER_TEMP/kalista-houses.dump" \
+            -out "$RUNNER_TEMP/kalista-houses.dump.enc" \
+            -pass env:BACKUP_ENCRYPTION_KEY
+          rm -f "$RUNNER_TEMP/kalista-houses.dump"
+          cd "$RUNNER_TEMP"
+          sha256sum kalista-houses.dump.enc > kalista-houses.dump.enc.sha256
+
+      - name: Store encrypted backup artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: kalista-houses-db-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/kalista-houses.dump.enc
+            ${{ runner.temp }}/kalista-houses.dump.enc.sha256
+          if-no-files-found: error
+          retention-days: 30
