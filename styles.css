@@ -997,3 +997,25 @@ button:disabled{opacity:.55;cursor:not-allowed;transform:none!important}
   .nav{padding:11px 11px!important;gap:8px!important}
   .nav>.brand{font-size:18px!important;letter-spacing:-.5px!important}
 }
+
+
+/* Compact mobile store wordmark */
+@media(max-width:600px){
+  .nav>.brand{
+    font-size:clamp(15px,4.1vw,18px)!important;
+    line-height:1.12!important;
+    letter-spacing:-.35px!important;
+    padding:0 0 2px!important;
+  }
+  .nav>.brand small{
+    display:block;
+    margin-top:2px;
+    font-size:10px!important;
+    line-height:1.1!important;
+    letter-spacing:.7px!important;
+  }
+}
+@media(max-width:380px){
+  .nav>.brand{font-size:15px!important;letter-spacing:-.4px!important}
+  .nav>.brand small{font-size:9px!important}
+}
