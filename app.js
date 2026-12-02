@@ -270,17 +270,19 @@ async function loadThreads(){
   if(!currentUser)return;
   try{
     const data=await apiFetch("/api/messages/threads");
-    $("threadList").innerHTML=data.threads.length?data.threads.map(t=>`<button class="panel threadbtn${t.userId===activePartner?" active":""}" data-partner="${t.userId}"><span><b>${esc(t.name)}</b> <small class="muted">${esc(t.role)}</small>${t.unread?` <span class="tag">${t.unread} new</span>`:""}</span><small class="muted">${esc(t.lastBody)}</small></button>`).join(""):'<div class="empty">No conversations yet.</div>';
-    $("contactList").innerHTML=data.contacts.length?data.contacts.map(c=>`<button class="softbtn" data-partner="${c.id}">${esc(c.name)} · ${esc(c.role)}</button>`).join(""):'<p class="muted">No one to message yet. Customers can message the sellers they ordered from and any admin.</p>';
+    const query=($("threadSearch")?.value||"").trim().toLowerCase();
+    const threads=data.threads.filter(t=>(t.name+" "+t.role+" "+t.lastBody).toLowerCase().includes(query));
+    $("threadList").innerHTML=threads.length?threads.map(t=>'<button class="threadbtn'+(t.userId===activePartner?' active':'')+'" data-partner="'+t.userId+'"><span class="thread-topline"><b>'+esc(t.name)+'</b><small class="role-pill">'+esc(t.role)+'</small>'+(t.unread?'<span class="unread-pill">'+t.unread+' new</span>':'')+'</span><small class="thread-preview">'+esc(t.lastBody||"Start a conversation")+'</small></button>').join(""):'<div class="empty">No matching conversations. Start a new chat below.</div>';
+    $("contactList").innerHTML=data.contacts.length?data.contacts.map(c=>'<button class="contact-chip" data-partner="'+c.id+'"><span>'+esc(c.name)+'</span><small>'+esc(c.role)+'</small></button>').join(""):'<p class="muted">Your order-linked sellers and site support will appear here.</p>';
   }catch(e){toast(e.message)}
 }
 ["threadList","contactList"].forEach(id=>$(id).addEventListener("click",e=>{const b=e.target.closest("[data-partner]");if(b)openThread(Number(b.dataset.partner))}));
 async function loadChat(id,force=false){
   const data=await apiFetch(`/api/messages/with/${id}`);
   if(activePartner!==id)return;
-  $("chatTitle").textContent=`${data.partner.name} · ${data.partner.role}`;
+  $("chatTitle").innerHTML='<span class="chat-partner-name">'+esc(data.partner.name)+'</span><span class="role-pill">'+esc(data.partner.role)+'</span>';
   const log=$("chatLog"),nearBottom=log.scrollHeight-log.scrollTop-log.clientHeight<60;
-  log.innerHTML=data.messages.length?data.messages.map(m=>`<div class="bubble ${m.mine?"mine":"theirs"}">${esc(m.body)}<small>${esc(fmtDate(m.date))}</small></div>`).join(""):'<p class="muted">No messages yet. Say hello ♡</p>';
+  log.innerHTML=data.messages.length?data.messages.map(m=>`<div class="bubble ${m.mine?"mine":"theirs"}"><span>${esc(m.body)}</span><small>${esc(fmtDate(m.date))}</small></div>`).join(""):'<div class="chat-empty"><span>♡</span><b>Your conversation starts here</b><small>Send a message to get things going.</small></div>';
   if(force||nearBottom)log.scrollTop=log.scrollHeight;
 }
 function contactSeller(id){if(!currentUser){toast("Please sign in to contact the seller");navigate("account");return}navigate("messages");openThread(Number(id))}
@@ -288,6 +290,7 @@ async function openThread(id){
   activePartner=id;
   try{await loadChat(id,true);loadThreads();refreshNotifications()}catch(e){toast(e.message)}
 }
+$("threadSearch")?.addEventListener("input",()=>loadThreads());
 $("chatForm").addEventListener("submit",async e=>{
   e.preventDefault();
   const input=$("chatInput"),body=input.value.trim();
