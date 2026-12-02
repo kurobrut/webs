@@ -809,3 +809,9 @@ button:disabled{opacity:.55;cursor:not-allowed;transform:none!important}
 
 /* Shared profile photos in messaging */
 .thread-avatar-image{display:inline-block;object-fit:cover;border-radius:50%;flex:0 0 38px}.chat-partner-avatar{width:36px;height:36px;object-fit:cover;border-radius:50%;vertical-align:middle;margin-right:9px}.message-sender-avatar{width:24px;height:24px;object-fit:cover;border-radius:50%;display:block;margin:0 0 5px}
+
+/* Header wordmark: text only, no decorative square mark */
+.brand:before{display:none!important;content:none!important}
+.brand{font-size:24px!important;letter-spacing:-.25px}
+@media(max-width:760px){.brand{font-size:20px!important}}
+@media(max-width:420px){.brand{font-size:18px!important;letter-spacing:-.35px}}
