@@ -164,7 +164,7 @@ function orderTimeline(status){
   return '<ol class="order-progress">'+steps.map((label,index)=>'<li class="'+(index<=progress[status]?"done":"")+'">'+label+'</li>').join("")+'</ol>';
 }
 function reviewControls(order){
-  if(!["Delivered","Completed"].includes(order.status))return "";
+  if(order.status!=="Completed")return "";
   return order.items.filter(item=>item.id!==null).map(item=>
     '<details class="review-form"><summary>Vouch for '+esc(item.name)+'</summary><div class="stack"><textarea class="field" maxlength="1200" placeholder="Tell others about your purchase and handoff…"></textarea><button class="softbtn" onclick="submitReview(\''+esc(order.id)+'\','+Number(item.id)+',this)">Submit vouch</button></div></details>'
   ).join("");
@@ -292,15 +292,7 @@ async function deleteHouse(id){if(!confirm("Delete this house listing? Existing 
 $("hImages").addEventListener("change",async e=>{pendingImages=[];pendingImages=await prepareListingImages(e.target.files,"uploadPreview","uploadStatus")||[]});
 async function addHouse(){let name=$("hName").value.trim(),price=Number($("hPrice").value);if(!name||!Number.isSafeInteger(price)||price<=0)return toast("Enter a house name and whole-number price");if(!pendingImages.length)return toast("Upload at least one valid house photo (up to 5 MB each)");try{let data=await apiFetch("/api/listings",{method:"POST",body:JSON.stringify({name,price,type:$("hType").value,theme:$("hTheme").value.trim()||"Custom build",desc:$("hDesc").value.trim()||"A pre-built Adopt Me house listing.",images:pendingImages})});houses.unshift(data.listing);pendingImages=[];$("hName").value="";$("hPrice").value="";$("hTheme").value="";$("hDesc").value="";$("hImages").value="";$("uploadPreview").innerHTML="";$("uploadStatus").textContent="";renderFilters();renderHouses();renderAdmin();toast("House listing published ♡")}catch(e){toast(e.message)}}
 function openGallery(id){galleryHouse=houses.find(h=>h.id===id);if(!galleryHouse)return;galleryIndex=0;renderGallery()}
-async function loadListingReviews(listingId){
-  const panel=$("listingReviews");if(!panel)return;
-  try{
-    const data=await apiFetch("/api/reviews?listingId="+encodeURIComponent(listingId));
-    const items=data.reviews||[];
-    panel.innerHTML="<h3>Customer reviews</h3>"+(items.length?items.map(r=>'<article class="trust-step"><b>'+("★".repeat(r.rating))+" · "+esc(r.name)+'</b><p>'+esc(r.body)+'</p><small>'+esc(fmtDate(r.date))+'</small></article>').join(""):'<p class="muted">No approved reviews yet.</p>');
-  }catch(e){panel.textContent="Reviews are temporarily unavailable."}
-}
-function renderGallery(){let h=galleryHouse;if(!h)return;let imgs=h.images||[];$("overlay").innerHTML=`<div class="galleryback" onclick="if(event.target===this)closeOverlay()"><div class="gallery"><div class="row"><div><div class="eyebrow">house photo tour</div><h2 style="font:28px Georgia;margin:4px 0">${esc(h.name)}</h2></div><button class="softbtn" onclick="closeOverlay()">✕ Close</button></div><div class="gallerymain">${imgs[galleryIndex]?`<img src="${esc(imgs[galleryIndex])}" alt="House screenshot ${galleryIndex+1}">`:"🏡"}</div><div class="gallerythumbs">${imgs.map((src,i)=>`<img class="${i===galleryIndex?'selected':''}" src="${esc(src)}" onclick="galleryIndex=${i};renderGallery()" alt="Screenshot ${i+1}">`).join("")}</div><div class="row"><span class="muted">Photo ${galleryIndex+1} of ${imgs.length} · ${esc(h.type)} · ${esc(h.theme||"")}</span><b class="price">${money(h.price)}</b></div><p class="muted">${esc(h.desc)}</p><button class="btn" onclick="closeOverlay();addCart(${h.id})">Add this house to cart ♡</button><div id="listingReviews" class="stack"></div></div></div>`;loadListingReviews(h.id)}
+function renderGallery(){let h=galleryHouse;if(!h)return;let imgs=h.images||[];$("overlay").innerHTML=`<div class="galleryback" onclick="if(event.target===this)closeOverlay()"><div class="gallery"><div class="row"><div><div class="eyebrow">house photo tour</div><h2 style="font:28px Georgia;margin:4px 0">${esc(h.name)}</h2></div><button class="softbtn" onclick="closeOverlay()">✕ Close</button></div><div class="gallerymain">${imgs[galleryIndex]?`<img src="${esc(imgs[galleryIndex])}" alt="House screenshot ${galleryIndex+1}">`:"🏡"}</div><div class="gallerythumbs">${imgs.map((src,i)=>`<img class="${i===galleryIndex?'selected':''}" src="${esc(src)}" onclick="galleryIndex=${i};renderGallery()" alt="Screenshot ${i+1}">`).join("")}</div><div class="row"><span class="muted">Photo ${galleryIndex+1} of ${imgs.length} · ${esc(h.type)} · ${esc(h.theme||"")}</span><b class="price">${money(h.price)}</b></div><p class="muted">${esc(h.desc)}</p><button class="btn" onclick="closeOverlay();addCart(${h.id})">Add this house to cart ♡</button></div></div>`;}
 // ---- Roles, messages and notifications ----
 let currentView="shop",activePartner=null,notifItems=[],threadCache=[],contactCache=[];
 function applyRoleNav(){
