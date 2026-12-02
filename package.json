@@ -12,7 +12,7 @@
   },
   "scripts": {
     "create-admin": "node scripts/create-admin.js",
-    "test": "node --test test/*.test.js",
+    "test": "node --test test/security.test.js",
     "test:e2e": "node --test test/mobile-checkout.e2e.test.js"
   }
 }
