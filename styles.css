@@ -738,3 +738,32 @@ button:disabled{opacity:.55;cursor:not-allowed;transform:none!important}
   .cover img{width:100%;height:100%;object-fit:cover}
   .housebody{padding:14px}
 }
+
+
+/* Reliable mobile conversation navigation and full-height chat layout */
+.message-back-btn{display:none;align-items:center;justify-content:center;gap:7px;min-width:42px;min-height:42px;padding:0 11px;border:1px solid #eadce4;border-radius:12px;background:#fff;color:#80566e;font-size:17px;font-weight:800;cursor:pointer}
+.message-back-btn span{font-size:12px;font-weight:800}
+@media(max-width:760px){
+  #messagesView .msgwrap{display:block!important;width:100%;min-width:0}
+  #messagesView .msgsidebar{display:flex!important;width:100%;min-width:0}
+  #messagesView .msgpane{display:none!important;width:100%;min-width:0;box-sizing:border-box}
+  #messagesView.conversation-open .msgsidebar{display:none!important}
+  #messagesView.conversation-open .msgpane{display:grid!important;grid-template-rows:auto minmax(0,1fr) auto auto;gap:10px;width:100%;min-height:calc(100dvh - 150px);height:calc(100dvh - 150px);padding:12px}
+  #messagesView .message-back-btn{display:inline-flex!important;flex:0 0 auto}
+  #messagesView .chat-header{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;min-width:0;padding:0 0 10px;background:#fff}
+  #messagesView .chat-heading{min-width:0;overflow:hidden}
+  #messagesView .chat-heading b,#messagesView .chat-heading small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #messagesView .chatlog{width:100%;min-height:0;height:auto;max-height:none;overflow-y:auto;overscroll-behavior:contain}
+  #messagesView .chatform{display:flex;align-items:center;gap:7px;min-width:0;margin:0}
+  #messagesView .chatform .field{min-width:0;flex:1 1 auto}
+  #messagesView .chatform .btn{flex:0 0 auto}
+  #messagesView .chat-footnote{font-size:10px;line-height:1.4}
+  #messagesView .msgsidebar #threadList{max-height:none;overflow:visible}
+}
+@media(max-width:380px){
+  #messagesView.conversation-open .msgpane{padding:9px}
+  #messagesView .message-back-btn{min-width:38px;min-height:38px;padding:0 8px}
+  #messagesView .message-back-btn span{font-size:11px}
+  #messagesView .chat-photo-btn{font-size:11px;padding:0 8px}
+  #messagesView .chatform .btn{padding:9px 10px;font-size:11px}
+}
