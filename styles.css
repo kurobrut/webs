@@ -630,3 +630,40 @@ button:disabled{opacity:.55;cursor:not-allowed;transform:none!important}
 .chat-message-image{display:block;max-width:min(100%,340px);max-height:300px;object-fit:contain;border-radius:12px;margin-bottom:6px}
 .bubble:has(.chat-message-image){padding:9px;max-width:82%}
 @media(max-width:600px){.notification-actions{width:100%;justify-content:flex-start}.notification-actions button{font-size:11px;padding:8px 10px}.chatform{gap:6px;flex-wrap:wrap}.chat-photo-btn{min-height:42px;padding:0 10px}.chatform .field{min-width:0;flex:1 1 55%}.chatform .btn{min-height:42px}.chat-message-image{max-width:100%;max-height:240px}}
+
+
+/* Seller workspace refresh */
+.seller-welcome{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:25px 28px;margin-bottom:18px;border:1px solid #efd9e4;border-radius:22px;background:linear-gradient(115deg,#fff0f6,#fffafd 62%,#f3effb)}
+.seller-welcome h2{margin:3px 0 5px;color:#60465a;font:800 clamp(25px,4vw,34px)/1.15 "Baloo 2","Trebuchet MS",sans-serif}
+.seller-welcome p{margin:0;color:#8a7583;font-size:13px}
+.seller-welcome-icon{display:grid;place-items:center;width:58px;height:58px;flex:0 0 58px;border-radius:18px;background:#fff;color:#bd6d92;font:40px Georgia;box-shadow:0 5px 18px #a65d8018}
+.seller-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 20px}
+.seller-stats article{display:grid;gap:5px;padding:17px 18px;border:1px solid #eee2e8;border-radius:17px;background:#fff;box-shadow:0 5px 18px #5c3d4b08}
+.seller-stats article span{font-size:11px;font-weight:800;color:#927b89}
+.seller-stats article strong{font:800 29px/1 "Baloo 2","Trebuchet MS",sans-serif;color:#63465a}
+.seller-stats article small{font-size:10px;color:#a08e99}
+.seller-tabs{margin:18px 0 20px;padding:5px;border:1px solid #f0e3e9;border-radius:16px;background:#fff;gap:6px}
+.seller-tabs button{border:0!important;border-radius:12px!important;min-height:40px}
+.seller-tabs button b{margin-left:5px;padding:2px 7px;border-radius:20px;background:#f7e8ef;color:#8d5972}
+.seller-tabs button.active b{background:#ffffff30;color:#fff}
+.seller-overview-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0 12px}
+.seller-overview-head h3,.seller-order-tools h3{margin:0;color:#63485a;font:800 19px "Baloo 2","Trebuchet MS",sans-serif}
+.seller-overview-head p,.seller-order-tools p{margin:2px 0 0;color:#927f8b;font-size:12px}
+.seller-listing-overview-head{margin-top:24px}
+.seller-overview-listings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.seller-overview-listing{display:flex;align-items:center;gap:10px;min-width:0;padding:10px;border:1px solid #eee3e8;border-radius:15px;background:#fff}
+.seller-overview-thumb{width:54px;height:48px;flex:0 0 54px;display:grid;place-items:center;overflow:hidden;border-radius:10px;background:#faedf3}
+.seller-overview-thumb img{width:100%;height:100%;object-fit:cover}
+.seller-overview-listing>span:nth-child(2){display:grid;gap:3px;min-width:0;flex:1}
+.seller-overview-listing b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px}
+.seller-overview-listing small{color:#9a8792;font-size:10px}
+.seller-overview-listing strong{font-size:11px;white-space:nowrap;color:#80566e}
+.seller-order-tools{display:flex;align-items:end;justify-content:space-between;gap:15px;margin:5px 0 16px}
+.seller-order-filters{display:flex;gap:8px;width:min(520px,55%)}
+.seller-order-filters .field{min-width:0}
+.seller-order-status-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:5px;border-top:1px solid #f1e8ed}
+.seller-order-status-row label{display:flex;align-items:center;gap:9px;color:#8d7985;font-size:11px;font-weight:800}
+.seller-order-status-row .field{width:auto;min-width:190px;max-width:250px}
+.seller-status-pill{display:inline-flex;padding:6px 10px;border-radius:99px;background:#f9edf3;color:#8b5871;font-size:10px;font-weight:900}
+@media(max-width:760px){.seller-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.seller-overview-listings{grid-template-columns:1fr 1fr}.seller-order-tools{align-items:stretch;flex-direction:column}.seller-order-filters{width:100%}}
+@media(max-width:520px){.seller-welcome{padding:20px 18px;border-radius:18px}.seller-welcome-icon{width:45px;height:45px;flex-basis:45px;font-size:31px}.seller-stats{gap:8px}.seller-stats article{padding:13px}.seller-stats article strong{font-size:25px}.seller-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.seller-tabs button{padding:8px 9px;font-size:11px}.seller-overview-head{align-items:flex-start;flex-direction:column}.seller-overview-listings{grid-template-columns:1fr}.seller-order-filters{flex-direction:column}.seller-order-status-row{align-items:stretch;flex-direction:column}.seller-order-status-row label{align-items:stretch;flex-direction:column}.seller-order-status-row .field{max-width:none;width:100%}.seller-listing{gap:10px}.seller-listing .row{width:100%}}
