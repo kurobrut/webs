@@ -153,25 +153,67 @@ const orderStatuses=["Pending seller response","Accepted","Awaiting payment","Pa
 function renderSeller(){let pending=orders.filter(o=>["Pending seller response","Accepted","Awaiting payment","Payment confirmed","Handoff scheduled"].includes(o.status)).length;$("sellerOrderCount").textContent=`${orders.length} order${orders.length===1?"":"s"} · ${pending} active`;renderSellerInventory();$("sellerOrders").innerHTML=orders.length?orders.map(o=>`<article class="panel ordercard"><div class="row"><div><div class="eyebrow">${esc(o.id)}</div><h3 style="margin:3px 0;font:700 22px 'Baloo 2',sans-serif">${o.items.map(i=>esc(i.name)).join(", ")}</h3></div><b class="price">${money(o.total)}</b></div><div class="sellerdetails"><span><b>Buyer</b> ${esc(o.roblox)}</span><span><b>Contact</b> ${esc(o.contact||"Not provided")}</span><span><b>Payment</b> ${esc(o.payment)}</span><span><b>Placed</b> ${esc(fmtDate(o.date))}</span></div>${o.note?`<div class="notice"><b>Buyer note:</b> ${esc(o.note)}</div>`:""}<label>Order status<select class="field" onchange="setStatus('${esc(o.id)}',this.value)">${orderStatuses.map(s=>`<option ${o.status===s?'selected':''}>${esc(s)}</option>`).join("")}</select></label></article>`).join(""):'<div class="empty">No orders yet. New buyer requests will appear here.</div>'}
 function sellerListings(){return houses.filter(h=>Number(h.sellerId??h.seller_id)===Number(currentUser?.id))}
 function renderSellerInventory(){const el=$("sellerInventory");if(!el)return;const mine=sellerListings();el.innerHTML=mine.length?mine.map(h=>'<article class="seller-listing"><div class="seller-listing-thumb">'+(h.images?.[0]?'<img src="'+esc(h.images[0])+'" alt="">':'🏡')+'</div><div class="seller-listing-info"><b>'+esc(h.name)+'</b><span>'+money(h.price)+' · '+esc(h.type)+' · '+(h.images?.length||0)+' photos</span><small>'+esc(h.theme||"Custom theme")+'</small></div><div class="row"><button class="softbtn" onclick="editSellerHouse('+Number(h.id)+')">Edit</button><button class="danger" onclick="deleteHouse('+Number(h.id)+')">Remove</button></div></article>').join(""):'<div class="empty">You haven’t published any houses yet. Add your first listing.</div>'}
-async function addSellerHouse(){const name=$("sName").value.trim(),price=Number($("sPrice").value);if(!name||!Number.isSafeInteger(price)||price<1)return toast("Enter a house name and whole-number price");if(!sellerPendingImages.length)return toast("Upload at least one house screenshot");try{const data=await apiFetch("/api/listings",{method:"POST",body:JSON.stringify({name,price,type:$("sType").value,theme:$("sTheme").value.trim()||"Custom build",desc:$("sDesc").value.trim()||"A pre-built Adopt Me house listing.",images:sellerPendingImages})});houses.unshift(data.listing);sellerPendingImages=[];$("sName").value=$("sPrice").value=$("sTheme").value=$("sDesc").value=$("sImages").value="";$("sellerUploadPreview").innerHTML="";renderFilters();renderHouses();renderSellerInventory();toast("Your house listing is live ♡");sellerTab("listings",document.querySelector(".seller-tabs button:nth-child(2)"))}catch(e){$("sellerListingMessage").textContent=e.message}}
+async function addSellerHouse(){const name=$("sName").value.trim(),price=Number($("sPrice").value);if(!name||!Number.isSafeInteger(price)||price<1)return toast("Enter a house name and whole-number price");if(!sellerPendingImages.length)return toast("Upload at least one valid house photo (up to 5 MB each)");try{const data=await apiFetch("/api/listings",{method:"POST",body:JSON.stringify({name,price,type:$("sType").value,theme:$("sTheme").value.trim()||"Custom build",desc:$("sDesc").value.trim()||"A pre-built Adopt Me house listing.",images:sellerPendingImages})});houses.unshift(data.listing);sellerPendingImages=[];$("sName").value=$("sPrice").value=$("sTheme").value=$("sDesc").value=$("sImages").value="";$("sellerUploadPreview").innerHTML="";$("sellerUploadStatus").textContent="";renderFilters();renderHouses();renderSellerInventory();toast("Your house listing is live ♡");sellerTab("listings",document.querySelector(".seller-tabs button:nth-child(2)"))}catch(e){$("sellerListingMessage").textContent=e.message}}
 async function editSellerHouse(id){const h=houses.find(x=>Number(x.id)===Number(id));if(!h)return;const name=prompt("House name",h.name);if(name===null)return;const price=prompt("Price in PHP",h.price);if(price===null)return;const theme=prompt("Theme",h.theme||"Custom build");if(theme===null)return;const desc=prompt("Description",h.desc||"");if(desc===null)return;const n=Number(price);if(!name.trim()||!Number.isSafeInteger(n)||n<1)return toast("Enter a valid name and whole-number price");try{const data=await apiFetch("/api/listings/"+id,{method:"PATCH",body:JSON.stringify({name:name.trim(),price:n,type:h.type,theme:theme.trim(),desc:desc.trim(),images:h.images||[]})});houses=houses.map(x=>Number(x.id)===Number(id)?data.listing:x);renderFilters();renderHouses();renderSellerInventory();toast("Listing updated ♡")}catch(e){toast(e.message)}}
 let sellerPendingImages=[];
-$("sImages")?.addEventListener("change",async e=>{sellerPendingImages=[];$("sellerUploadPreview").innerHTML="";let total=0;for(const f of [...e.target.files].slice(0,8)){if(!/^image\/(png|jpeg|webp|gif)$/.test(f.type))continue;if(f.size>900*1024||total+f.size>3*1024*1024){toast("Each image must be under 900 KB and total uploads under 3 MB");continue}const data=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(f)});sellerPendingImages.push(data);total+=f.size}$("sellerUploadPreview").innerHTML=sellerPendingImages.map(src=>'<img src="'+src+'" alt="Upload preview">').join("")});
+async function fileToDataUrl(blob){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error("Could not read an image file."));reader.readAsDataURL(blob)})}
+async function compressListingImage(file){
+  const MAX_FILE=5*1024*1024;
+  if(!/^image\/(png|jpeg|webp|gif)$/.test(file.type))throw new Error(file.name+": choose a PNG, JPG, WebP or GIF image.");
+  if(file.size>MAX_FILE)throw new Error(file.name+": each original photo must be 5 MB or smaller.");
+  let bitmap;
+  try{bitmap=await createImageBitmap(file)}catch{throw new Error(file.name+": this image could not be opened. Try saving it as JPG or PNG.")}
+  try{
+    let edge=Math.min(1800,Math.max(bitmap.width,bitmap.height));
+    const scale=Math.min(1,edge/Math.max(bitmap.width,bitmap.height));
+    const canvas=document.createElement("canvas");
+    canvas.width=Math.max(1,Math.round(bitmap.width*scale));
+    canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+    const ctx=canvas.getContext("2d");
+    if(!ctx)throw new Error("Image optimization is unavailable in this browser.");
+    ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);
+    const toBlob=quality=>new Promise(resolve=>canvas.toBlob(resolve,"image/webp",quality));
+    let blob=null;
+    for(const quality of [.84,.76,.68,.60]){blob=await toBlob(quality);if(blob&&blob.size<=1400*1024)break}
+    if(!blob)throw new Error(file.name+": image optimization failed.");
+    if(blob.size>1400*1024){
+      const ratio=Math.sqrt((1400*1024)/blob.size)*.92;
+      const w=Math.max(1,Math.round(canvas.width*ratio)),h=Math.max(1,Math.round(canvas.height*ratio));
+      const smaller=document.createElement("canvas");smaller.width=w;smaller.height=h;
+      const smallerCtx=smaller.getContext("2d");if(!smallerCtx)throw new Error("Image optimization is unavailable.");
+      smallerCtx.drawImage(canvas,0,0,w,h);
+      blob=await new Promise(resolve=>smaller.toBlob(resolve,"image/webp",.62));
+    }
+    if(!blob||blob.size>1400*1024)throw new Error(file.name+": could not optimize this photo enough. Please use a smaller image.");
+    return await fileToDataUrl(blob);
+  }finally{bitmap.close?.()}
+}
+async function prepareListingImages(fileList,previewId,statusId){
+  const files=[...fileList];
+  const status=$(statusId),preview=$(previewId);
+  if(files.length>8){if(status)status.textContent="Choose up to 8 photos per listing.";if(preview)preview.innerHTML="";return null}
+  if(!files.length){if(status)status.textContent="";if(preview)preview.innerHTML="";return []}
+  if(status)status.textContent="Optimizing photos…";
+  if(preview)preview.innerHTML="";
+  const images=[];let total=0;
+  try{
+    for(let i=0;i<files.length;i++){
+      if(status)status.textContent="Optimizing photo "+(i+1)+" of "+files.length+"…";
+      const data=await compressListingImage(files[i]);
+      const bytes=Math.floor((data.length-data.indexOf(",")-1)*3/4);
+      if(total+bytes>2.7*1024*1024)throw new Error("The optimized gallery is too large. Use fewer photos or smaller originals (up to 8 photos, 5 MB each).");
+      images.push(data);total+=bytes;
+    }
+    if(preview)preview.innerHTML=images.map((src,i)=>'<img src="'+src+'" alt="Optimized upload preview '+(i+1)+'">').join("");
+    if(status)status.textContent=images.length+" photo"+(images.length===1?"":"s")+" ready · originals up to 5 MB each";
+    return images;
+  }catch(error){if(status)status.textContent=error.message;if(preview)preview.innerHTML="";return null}
+}
+$("sImages")?.addEventListener("change",async e=>{sellerPendingImages=[];sellerPendingImages=await prepareListingImages(e.target.files,"sellerUploadPreview","sellerUploadStatus")||[]});
 async function setStatus(id,s){try{let data=await apiFetch(`/api/orders/${encodeURIComponent(id)}/status`,{method:"PATCH",body:JSON.stringify({status:s})}),i=orders.findIndex(x=>x.id===id);if(i>=0)orders[i]=data.order;renderAdmin();renderSeller();renderOrders();toast("Order status updated")}catch(e){toast(e.message);await loadServerOrders()}}
 async function deleteHouse(id){if(!confirm("Delete this house listing? Existing orders keep their saved house details."))return;try{await apiFetch(`/api/listings/${id}`,{method:"DELETE",body:"{}"});houses=houses.filter(h=>h.id!==id);cart=cart.filter(i=>i.id!==id);save();updateCount();renderFilters();renderHouses();renderAdmin();toast("Listing removed") }catch(e){toast(e.message)}}
-$("hImages").addEventListener("change",async e=>{
- pendingImages=[];$("uploadPreview").innerHTML="";
- let totalBytes=0;
- for(let f of [...e.target.files].slice(0,8)){
-  if(!f.type.startsWith("image/"))continue;
-  if(f.size>900*1024){toast("Please use images under 900 KB each");continue}
-  if(totalBytes+f.size>3*1024*1024){toast("Combined house photos must stay under 3 MB");break}
-  let data=await new Promise((resolve,reject)=>{let r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(f)});
-  pendingImages.push(data);totalBytes+=f.size;
- }
- $("uploadPreview").innerHTML=pendingImages.map(src=>`<img src="${src}">`).join("");
-});
-async function addHouse(){let name=$("hName").value.trim(),price=Number($("hPrice").value);if(!name||!Number.isSafeInteger(price)||price<=0)return toast("Enter a house name and whole-number price");if(!pendingImages.length)return toast("Please upload at least one house screenshot");try{let data=await apiFetch("/api/listings",{method:"POST",body:JSON.stringify({name,price,type:$("hType").value,theme:$("hTheme").value.trim()||"Custom build",desc:$("hDesc").value.trim()||"A pre-built Adopt Me house listing.",images:pendingImages})});houses.unshift(data.listing);pendingImages=[];$("hName").value="";$("hPrice").value="";$("hTheme").value="";$("hDesc").value="";$("hImages").value="";$("uploadPreview").innerHTML="";renderFilters();renderHouses();renderAdmin();toast("House listing published ♡")}catch(e){toast(e.message)}}
+$("hImages").addEventListener("change",async e=>{pendingImages=[];pendingImages=await prepareListingImages(e.target.files,"uploadPreview","uploadStatus")||[]});
+async function addHouse(){let name=$("hName").value.trim(),price=Number($("hPrice").value);if(!name||!Number.isSafeInteger(price)||price<=0)return toast("Enter a house name and whole-number price");if(!pendingImages.length)return toast("Upload at least one valid house photo (up to 5 MB each)");try{let data=await apiFetch("/api/listings",{method:"POST",body:JSON.stringify({name,price,type:$("hType").value,theme:$("hTheme").value.trim()||"Custom build",desc:$("hDesc").value.trim()||"A pre-built Adopt Me house listing.",images:pendingImages})});houses.unshift(data.listing);pendingImages=[];$("hName").value="";$("hPrice").value="";$("hTheme").value="";$("hDesc").value="";$("hImages").value="";$("uploadPreview").innerHTML="";$("uploadStatus").textContent="";renderFilters();renderHouses();renderAdmin();toast("House listing published ♡")}catch(e){toast(e.message)}}
 function openGallery(id){galleryHouse=houses.find(h=>h.id===id);if(!galleryHouse)return;galleryIndex=0;renderGallery()}
 async function loadListingReviews(listingId){
   const panel=$("listingReviews");if(!panel)return;
