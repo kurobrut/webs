@@ -70,7 +70,15 @@ function renderHero(){
 function renderCategories(){
   const el=$("categoryGrid");if(!el)return;
   const types=[...new Set(houses.map(h=>h.type).filter(Boolean))].slice(0,4);
-  el.innerHTML=types.length?types.map((type,i)=>{const house=houses.find(h=>h.type===type&&h.images?.length);const src=house?.images?.[0];return '<button class="category-card" data-category="'+esc(type)+'"><div class="category-image">'+(src?'<img src="'+esc(src)+'" alt="'+esc(type)+'">':'<span>⌂</span>')+'</div><div class="category-copy"><span class="category-icon">⌂</span><div><b>'+esc(type)+'</b><small>Explore house builds</small></div><span class="category-arrow">›</span></div></button>'}).join(""):'<div class="category-empty">House categories will appear here.</div>';
+  el.innerHTML=types.length?types.map(type=>{
+    // Prefer an explicitly featured listing; otherwise use the listing with the
+    // richest photo gallery instead of blindly using the newest listing.
+    const candidates=houses.filter(h=>h.type===type&&Array.isArray(h.images)&&h.images.some(src=>typeof src==="string"&&src.trim()));
+    candidates.sort((a,b)=>Number(Boolean(b.featured))-Number(Boolean(a.featured))||(b.images?.length||0)-(a.images?.length||0));
+    const house=candidates[0];
+    const src=house?.images?.[0];
+    return '<button class="category-card" data-category="'+esc(type)+'"><div class="category-image">'+(src?'<img loading="lazy" decoding="async" src="'+esc(src)+'" alt="'+esc(type)+' house build">':'<span>⌂</span>')+'</div><div class="category-copy"><span class="category-icon">⌂</span><div><b>'+esc(type)+'</b><small>Explore house builds</small></div><span class="category-arrow">›</span></div></button>';
+  }).join(""):'<div class="category-empty">House categories will appear here.</div>';
 }
 function filterByCategory(type){filter=type;renderFilters();renderHouses();$("listingSection").scrollIntoView({behavior:"smooth"})}
 document.addEventListener("click",e=>{const card=e.target.closest("[data-category]");if(card)filterByCategory(card.dataset.category)});
