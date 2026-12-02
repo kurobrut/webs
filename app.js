@@ -93,26 +93,20 @@ async function submitReview(orderId,listingId,button){
 function renderOrders(){$("orderList").innerHTML=orders.length?orders.map(o=>`<article class="ordercard"><div class="row"><b>${esc(o.id)}</b><span class="tag">${esc(o.status)}</span></div>${orderTimeline(o.status)}<small class="muted">${esc(fmtDate(o.date))} · Roblox: ${esc(o.roblox)}</small><p>${o.items.map(i=>esc(i.name)).join(", ")}</p><div class="row"><span class="muted">${esc(o.payment)}</span><b class="price">${money(o.total)}</b></div>${o.note?`<small class="muted">Note: ${esc(o.note)}</small>`:""}${o.seller?`<small class="muted">Seller: ${esc(o.seller.name)} · ${esc(o.seller.contact||"Not provided")}</small>`:""}${o.sellerId?`<button class="softbtn" onclick="contactSeller(${Number(o.sellerId)})">Message seller ♡</button>`:""}${reviewControls(o)}${o.status==="Pending seller response"?`<div class="row"><span class="muted">Waiting for the seller</span><button class="softbtn" onclick="cancelOrder('${esc(o.id)}')">Cancel request</button></div>`:""}</article>`).join(""):'<div class="empty">No order requests yet. Browse the house collection to find your favorite!</div>'}
 
 async function loadAdminOverview(){
-  const panel=$("adminInsights");if(!panel||currentUser?.role!=="admin")return;
+  const panel=$("adminInsights");
+  if(!panel||currentUser?.role!=="admin")return;
   try{
     const data=await apiFetch("/api/admin/overview");
     const activity=(data.activity||[]).slice(0,12);
-    panel.innerHTML='<div class="admin-metric-grid">'+Object.entries(data.stats||{}).map(([k,v])=>'<div class="admin-metric"><span>'+esc(k.replace(/[A-Z]/g,' async function loadAdminOverview(){
-  const panel=$("adminInsights");if(!panel||currentUser?.role!=="admin")return;
-  try{
-    const data=await apiFetch("/api/admin/overview");
-    const activity=(data.activity||[]).slice(0,6);
-    panel.innerHTML=activity.length?activity.map(x=>'<div class="admin-activity"><span>'+esc(x.action.replace(/[._]/g," "))+'</span><small>'+esc(fmtDate(x.date))+'</small></div>').join(""):'<p class="muted">No recent activity yet.</p>';
-  }catch(e){panel.innerHTML='<p class="muted">'+esc(e.message)+'</p>'}
-}
-'))+'</span><b>'+Number(v||0).toLocaleString()+'</b></div>').join("")+'</div><h4>Recent activity</h4>'+(activity.length?activity.map(x=>'<div class="admin-activity"><span>'+esc(String(x.action||"").replace(/[._]/g," "))+' · '+esc(x.detail||"")+'</span><small>'+esc(fmtDate(x.date))+'</small></div>').join(""):'<p class="muted">No recent activity yet.</p>');
+    panel.innerHTML='<div class="admin-metric-grid">'+Object.entries(data.stats||{}).map(([k,v])=>'<div class="admin-metric"><span>'+esc(k.replace(/[A-Z]/g,' $&'))+'</span><b>'+Number(v||0).toLocaleString()+'</b></div>').join("")+'</div><h4>Recent activity</h4>'+(activity.length?activity.map(x=>'<div class="admin-activity"><span>'+esc(String(x.action||"").replace(/[._]/g," "))+' · '+esc(x.detail||"")+'</span><small>'+esc(fmtDate(x.date))+'</small></div>').join(""):'<p class="muted">No recent activity yet.</p>');
     const reviews=data.reviews||[];
-    $("adminReviews").innerHTML=reviews.length?reviews.map(r=>'<article class="admin-record"><div><b>'+("★".repeat(Number(r.rating)||0))+' · Review #'+Number(r.id)+'</b><span class="tag">'+esc(r.status)+'</span></div><p>'+esc(r.body)+'</p><small class="muted">Order '+esc(r.orderId)+' · Listing #'+Number(r.listingId)+' · '+esc(fmtDate(r.date))+'</small><div class="row"><button class="softbtn" onclick="moderateReview('+Number(r.id)+',\'approved\')">Approve</button><button class="danger" onclick="moderateReview('+Number(r.id)+',\'rejected\')">Reject</button></div></article>').join(""):'<p class="muted">No customer reviews have been submitted.</p>';
+    const reviewPanel=$("adminReviews");
+    if(reviewPanel)reviewPanel.innerHTML=reviews.length?reviews.map(r=>'<article class="admin-record"><div><b>'+("★".repeat(Number(r.rating)||0))+' · Review #'+Number(r.id)+'</b><span class="tag">'+esc(r.status)+'</span></div><p>'+esc(r.body)+'</p><small class="muted">Order '+esc(r.orderId)+' · Listing #'+Number(r.listingId)+' · '+esc(fmtDate(r.date))+'</small><div class="row"><button class="softbtn" onclick="moderateReview('+Number(r.id)+',\'approved\')">Approve</button><button class="danger" onclick="moderateReview('+Number(r.id)+',\'rejected\')">Reject</button></div></article>').join(""):'<p class="muted">No customer reviews have been submitted.</p>';
     const requests=data.customRequests||[];
-    $("adminRequests").innerHTML=requests.length?requests.map(r=>'<article class="admin-record"><div><b>Request #'+Number(r.id)+' · '+esc(r.buyer)+'</b><strong>'+money(r.budget)+'</strong></div><p><b>'+esc(r.type)+' / '+esc(r.theme)+'</b></p><p>'+esc(r.description)+'</p><small class="muted">'+esc(r.email)+' · '+esc(r.contactMethod)+' · '+esc(fmtDate(r.date))+'</small><button class="softbtn" onclick="contactSeller('+Number(r.buyerId)+')">Message buyer</button></article>').join(""):'<p class="muted">No custom requests yet.</p>';
+    const requestPanel=$("adminRequests");
+    if(requestPanel)requestPanel.innerHTML=requests.length?requests.map(r=>'<article class="admin-record"><div><b>Request #'+Number(r.id)+' · '+esc(r.buyer)+'</b><strong>'+money(r.budget)+'</strong></div><p><b>'+esc(r.type)+' / '+esc(r.theme)+'</b></p><p>'+esc(r.description)+'</p><small class="muted">'+esc(r.email)+' · '+esc(r.contactMethod)+' · '+esc(fmtDate(r.date))+'</small><button class="softbtn" onclick="contactSeller('+Number(r.buyerId)+')">Message buyer</button></article>').join(""):'<p class="muted">No custom requests yet.</p>';
   }catch(e){panel.innerHTML='<p class="muted">'+esc(e.message)+'</p>'}
 }
-function contactBuyerFromRequest(id,email){if(navigator.clipboard?.writeText){navigator.clipboard.writeText(email).then(()=>toast('Buyer email copied')).catch(()=>toast(email))}else toast(email)}
 async function moderateReview(id,status){
   try{await apiFetch("/api/admin/reviews/"+id,{method:"PATCH",body:JSON.stringify({status})});toast("Review "+status);loadAdminOverview()}
   catch(e){toast(e.message)}
