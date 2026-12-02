@@ -349,12 +349,24 @@ async function loadChat(id,force=false){
   if(force||nearBottom)log.scrollTop=log.scrollHeight;
 }
 function contactSeller(id){if(!currentUser){toast("Please sign in to contact the seller");navigate("account");return}navigate("messages");openThread(Number(id))}
-async function openThread(id){
-  activePartner=id;
-  if(window.matchMedia("(max-width: 760px)").matches)$("messagesView")?.classList.add("conversation-open");
-  try{await loadChat(id,true);loadThreads();refreshNotifications()}catch(e){toast(e.message)}
+function closeMobileConversation(){
+  const view=$("messagesView");
+  if(!view)return;
+  view.classList.remove("conversation-open");
+  const selected=view.querySelector(".threadbtn.active");
+  if(selected)selected.focus({preventScroll:true});
 }
-$("messageBack")?.addEventListener("click",()=>{$("messagesView")?.classList.remove("conversation-open");activePartner=null});
+async function openThread(id){
+  const partner=Number(id);
+  if(!Number.isSafeInteger(partner)||partner<=0)return;
+  activePartner=partner;
+  const view=$("messagesView");
+  if(window.matchMedia("(max-width: 760px)").matches)view?.classList.add("conversation-open");
+  else view?.classList.remove("conversation-open");
+  renderThreadLists();
+  try{await loadChat(partner,true);loadThreads();refreshNotifications()}
+  catch(e){if(window.matchMedia("(max-width: 760px)").matches)view?.classList.remove("conversation-open");toast(e.message)}
+}
 let pendingChatPhoto="";
 $("chatPhoto")?.addEventListener("change",async e=>{
   const file=e.target.files?.[0];if(!file){pendingChatPhoto="";$("chatPhotoPreview").classList.add("hidden");return}
