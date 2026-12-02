@@ -270,6 +270,11 @@ body{background:#fff5fa;background-image:radial-gradient(ellipse at 10% 0%,#ffe5
 #listingSection .housebody{min-width:0}
 #listingSection .houseactions{display:flex;flex-wrap:wrap}
 #listingSection .houseactions button{min-width:0;flex:1 1 28%}
+.listing-quantity{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#8b6277;font-size:12px;font-weight:900}
+.listing-quantity .field{width:82px;padding:6px 9px;text-align:center}
+.cart-quantity{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:12px}
+.cart-quantity .field{width:78px;padding:5px 8px;text-align:center}
+@media(max-width:600px){.listing-quantity{font-size:11px}.listing-quantity .field{width:68px}.cartline{grid-template-columns:48px minmax(0,1fr) auto;gap:8px}.cartline .thumb{width:48px;height:48px}}
 .footer{width:100%;clear:both}
 @media(max-width:1100px){
   #listingSection .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
