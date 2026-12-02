@@ -1,7 +1,7 @@
 
 const seed=[];
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
-let currentPage=1;const HOUSES_PER_PAGE=6;
+let currentPage=1,showWishlistOnly=false;const HOUSES_PER_PAGE=6;
 let houses=load("kalista_houses",load("petal_houses",seed)),cart=load("petal_house_cart",[]),orders=[],account={name:"",roblox:"",contact:""},currentUser=null,authReady=false,authModeValue="login",filter="All",pendingImages=[],galleryHouse=null,galleryIndex=0,wishlistIds=new Set();
 const $=id=>document.getElementById(id),money=n=>"₱"+Number(n).toLocaleString("en-PH",{minimumFractionDigits:2,maximumFractionDigits:2});
 async function apiFetch(route,options={}){let response=await fetch(route,{credentials:"same-origin",headers:{"Content-Type":"application/json"},...options}),data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||`Request failed (${response.status})`);return data}
@@ -148,10 +148,11 @@ function renderFeatured(){
   let picks=houses.filter(h=>h.featured).slice(0,4);if(!picks.length)picks=houses.slice(0,4);
   el.innerHTML=picks.map(h=>'<article class="featured-card"><button class="featured-cover" onclick="openHouseDetails('+Number(h.id)+')">'+(h.images?.[0]?'<img src="'+esc(h.images[0])+'" alt="'+esc(h.name)+'">':'<span>⌂</span>')+'</button><button class="featured-heart" onclick="toggleWishlist('+Number(h.id)+')" aria-label="Save '+esc(h.name)+'">♡</button><div class="featured-info"><b>'+esc(h.name)+'</b><strong>'+money(h.price)+'</strong></div></article>').join("")||'<div class="category-empty">No houses listed yet.</div>';
 }
+function toggleWishlistView(){if(!currentUser||currentUser.role!=="buyer"){toast("Sign in with a buyer account to view saved houses");navigate("account");return}showWishlistOnly=!showWishlistOnly;const b=$("wishlistToggle");if(b)b.textContent=showWishlistOnly?"← All houses":"♡ Saved houses";currentPage=1;renderHouses();$("listingSection")?.scrollIntoView({behavior:"smooth",block:"start"})}
 function renderHouses(){
   renderHero();renderCategories();renderFeatured();renderRecentShelf();
   const q=$("search").value.trim().toLowerCase();
-  let arr=houses.filter(h=>(filter==="All"||h.type===filter)&&(!$("themeFilter")?.value||h.theme===$("themeFilter").value)&&(h.name+" "+h.theme+" "+h.type+" "+h.desc).toLowerCase().includes(q));
+  let arr=houses.filter(h=>(!showWishlistOnly||wishlistIds.has(Number(h.id)))&&(filter==="All"||h.type===filter)&&(!$("themeFilter")?.value||h.theme===$("themeFilter").value)&&(h.name+" "+h.theme+" "+h.type+" "+h.desc).toLowerCase().includes(q));
   const sort=$("sort").value;
   if(sort==="low")arr.sort((a,b)=>Number(a.price)-Number(b.price));
   if(sort==="high")arr.sort((a,b)=>Number(b.price)-Number(a.price));
