@@ -22,6 +22,19 @@ let placingOrder=false,orderKey=null;
 const fmtDate=s=>{try{return new Intl.DateTimeFormat(undefined,{dateStyle:"medium",timeStyle:"short"}).format(new Date(s))}catch{return String(s??"")}};
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function toast(t){$("toast").textContent=t;$("toast").classList.remove("hidden");setTimeout(()=>$("toast").classList.add("hidden"),2300)}
+
+let pendingSiteConfirm=null;
+function showSiteConfirm({title="Are you sure?",message="This action cannot be undone.",confirmText="Confirm",danger=true,onConfirm}){
+ pendingSiteConfirm=onConfirm;
+ const root=$("siteConfirm");
+ if(!root)return;
+ root.innerHTML=`<div class="site-confirm-backdrop" onclick="if(event.target===this)closeSiteConfirm()"><section class="site-confirm-card" role="dialog" aria-modal="true" aria-labelledby="siteConfirmTitle" aria-describedby="siteConfirmMessage"><div class="site-confirm-icon">${danger?"♡":"✦"}</div><div class="eyebrow">KALISTA HOUSES</div><h2 id="siteConfirmTitle">${esc(title)}</h2><p id="siteConfirmMessage">${esc(message)}</p><div class="site-confirm-actions"><button class="softbtn" type="button" onclick="closeSiteConfirm()">Cancel</button><button class="btn site-confirm-danger" type="button" onclick="runSiteConfirm()">${esc(confirmText)}</button></div></section></div>`;
+ root.classList.remove("hidden");
+ root.querySelector(".site-confirm-card")?.focus();
+}
+function closeSiteConfirm(){const root=$("siteConfirm");if(root){root.classList.add("hidden");root.innerHTML=""}pendingSiteConfirm=null}
+async function runSiteConfirm(){const action=pendingSiteConfirm;closeSiteConfirm();if(typeof action==="function")await action()}
+
 const routePaths={shop:"/",announcements:"/announcements",vouches:"/vouches",cart:"/cart",orders:"/orders",seller:"/seller",account:"/profile",admin:"/admin",messages:"/messages",notifications:"/notifications"};
 function routeForView(view,subpage=""){if(view==="seller"&&subpage==="listings")return "/seller/listings";if(view==="seller"&&subpage==="new")return "/seller/listings/new";if(view==="admin"&&subpage)return "/admin/"+subpage;return routePaths[view]||"/"}
 function navigate(v,options={}){
@@ -157,7 +170,7 @@ async function createSeller(){const status=$("sellerMessage");const name=$("sell
 function checkout(){if(!cart.length)return toast("Your cart is empty");if(!currentUser){toast("Sign in to place an order");navigate("account");return}if(currentUser.role!=="buyer")return toast("Buyer accounts can place orders");if(!account.roblox){toast("Add your Roblox username in My Account first");navigate("account");return}let total=cart.reduce((s,i)=>s+(houses.find(h=>Number(h.id)===Number(i.id))?.price||0)*Math.max(1,Number(i.qty)||1),0),items=cart.map(i=>({id:Number(i.id),qty:Math.max(1,Math.min(99,Number(i.qty)||1)),name:houses.find(h=>Number(h.id)===Number(i.id))?.name||"House",price:houses.find(h=>Number(h.id)===Number(i.id))?.price||0}));$("overlay").innerHTML=`<div class="galleryback" onclick="if(event.target===this)closeOverlay()"><div class="gallery" style="width:min(520px,100%)"><div class="row"><h2 style="font:27px Georgia;margin:5px 0">Request your house ♡</h2><button class="softbtn" onclick="closeOverlay()">✕</button></div><p class="muted">We'll use these details to arrange a manual in-game delivery.</p><div class="stack">${items.map(i=>`<div class="row"><span>${esc(i.name)} × ${i.qty}</span><b>${money(i.price*i.qty)}</b></div>`).join("")}<div class="row"><b>Total</b><b class="price">${money(total)}</b></div><label>Roblox username<input class="field" id="orderRoblox" value="${esc(account.roblox)}"></label><label>Preferred contact<input class="field" id="orderContact" value="${esc(account.contact)}" placeholder="Discord or other contact"></label><label>Payment method<select class="field" id="payment"><option>GCash — coordinate with seller</option><option>Maya — coordinate with seller</option><option>PayPal — coordinate with seller</option><option>Bank transfer — coordinate with seller</option><option>Other — discuss with seller</option></select></label><label>Order note (optional)<textarea class="field" id="orderNote" placeholder="Preferred delivery time or questions"></textarea></label><div class="notice">This only submits an order request. No payment is collected or verified here. The seller must confirm availability, payment and a safe in-game handoff with you.</div><button class="btn" onclick="placeOrder()">Submit order request</button></div></div></div>`}
 function closeOverlay(){$("overlay").innerHTML=""}
 async function placeOrder(){if(placingOrder)return;let rob=$("orderRoblox").value.trim();if(!rob)return toast("Please enter your Roblox username");placingOrder=true;const submitBtn=document.querySelector('[onclick="placeOrder()"]');if(submitBtn)submitBtn.disabled=true;orderKey=orderKey||crypto.randomUUID();try{account.roblox=rob;account.contact=$("orderContact").value.trim();await apiFetch("/api/orders",{method:"POST",headers:{"Content-Type":"application/json","Idempotency-Key":orderKey},body:JSON.stringify({items:cart.map(i=>({listingId:Number(i.id),quantity:Math.max(1,Math.min(99,Number(i.qty)||1))})),roblox:rob,contact:$("orderContact").value.trim(),payment:$("payment").value,note:$("orderNote").value})});account.roblox=rob;account.contact=$("orderContact").value.trim();orderKey=null;cart=[];save();updateCount();closeOverlay();await loadServerOrders();toast("Order request submitted ♡");navigate("orders")}catch(e){toast(e.message)}finally{placingOrder=false;if(submitBtn)submitBtn.disabled=false}}
-async function cancelOrder(id){if(!confirm("Cancel this order request?"))return;try{await apiFetch(`/api/orders/${encodeURIComponent(id)}/cancel`,{method:"POST",body:"{}"});toast("Order request cancelled");await loadServerOrders()}catch(e){toast(e.message)}}
+async function cancelOrder(id){showSiteConfirm({title:"Cancel order request?",message:"Are you sure you want to cancel this order request?",confirmText:"Cancel order",onConfirm:async()=>{try{await apiFetch(`/api/orders/${encodeURIComponent(id)}/cancel`,{method:"POST",body:"{}"});toast("Order request cancelled");await loadServerOrders()}catch(e){toast(e.message)}}})}
 function orderTimeline(status){
   const steps=["Requested","Confirmed","Paid","Delivered"];
   const progress={"Pending seller response":0,"Accepted":1,"Awaiting payment":1,"Payment confirmed":2,"Handoff scheduled":2,"Delivered":3,"Completed":3};
@@ -225,9 +238,10 @@ async function toggleAnnouncement(id,published){
  catch(e){toast(e.message)}
 }
 async function deleteAnnouncement(id){
- if(!confirm("Remove this announcement permanently? It will no longer appear to buyers. This cannot be undone."))return;
- try{await apiFetch("/api/admin/announcements/"+id,{method:"DELETE",body:"{}"});await Promise.all([loadAdminAnnouncements(),loadAnnouncements()]);toast("Announcement deleted ♡")}
- catch(e){toast(e.message)}
+ showSiteConfirm({title:"Remove announcement?",message:"This announcement will be permanently removed and will no longer appear to buyers.",confirmText:"Remove announcement",onConfirm:async()=>{
+  try{await apiFetch("/api/admin/announcements/"+id,{method:"DELETE",body:"{}"});await Promise.all([loadAdminAnnouncements(),loadAnnouncements()]);toast("Announcement removed ♡")}
+  catch(e){toast(e.message)}
+ }});
 }
 $("announcementForm")?.addEventListener("submit",async event=>{
  event.preventDefault();const message=$("announcementMessage"),id=$("announcementId").value;
@@ -240,12 +254,10 @@ $("announcementForm")?.addEventListener("submit",async event=>{
 });
 
 async function deleteVouch(id){
- if(!confirm("Delete this vouch permanently? This cannot be undone."))return;
- try{
-  await apiFetch("/api/admin/reviews/"+id,{method:"DELETE"});
-  toast("Vouch deleted");
-  await loadAdminOverview();
- }catch(e){toast(e.message)}
+ showSiteConfirm({title:"Remove vouch?",message:"This vouch will be permanently deleted. This action cannot be undone.",confirmText:"Remove vouch",onConfirm:async()=>{
+  try{await apiFetch("/api/admin/reviews/"+id,{method:"DELETE"});toast("Vouch removed");await loadAdminOverview()}
+  catch(e){toast(e.message)}
+ }});
 }
 async function moderateReview(id,status){
   try{await apiFetch("/api/admin/reviews/"+id,{method:"PATCH",body:JSON.stringify({status})});toast("Vouch "+status);loadAdminOverview()}
@@ -340,7 +352,7 @@ async function prepareListingImages(fileList,previewId,statusId){
 }
 $("sImages")?.addEventListener("change",async e=>{sellerPendingImages=[];sellerPendingImages=await prepareListingImages(e.target.files,"sellerUploadPreview","sellerUploadStatus")||[]});
 async function setStatus(id,s){try{let data=await apiFetch(`/api/orders/${encodeURIComponent(id)}/status`,{method:"PATCH",body:JSON.stringify({status:s})}),i=orders.findIndex(x=>x.id===id);if(i>=0)orders[i]=data.order;renderAdmin();renderSeller();renderOrders();toast("Order status updated")}catch(e){toast(e.message);await loadServerOrders()}}
-async function deleteHouse(id){if(!confirm("Delete this house listing? Existing orders keep their saved house details."))return;try{await apiFetch(`/api/listings/${id}`,{method:"DELETE",body:"{}"});houses=houses.filter(h=>h.id!==id);cart=cart.filter(i=>i.id!==id);save();updateCount();renderFilters();renderHouses();renderAdmin();toast("Listing removed") }catch(e){toast(e.message)}}
+async function deleteHouse(id){showSiteConfirm({title:"Delete house listing?",message:"This listing will be removed from the shop. Existing orders will keep their saved house details.",confirmText:"Delete listing",onConfirm:async()=>{try{await apiFetch(`/api/listings/${id}`,{method:"DELETE",body:"{}"});houses=houses.filter(h=>h.id!==id);cart=cart.filter(i=>i.id!==id);save();updateCount();renderFilters();renderHouses();renderAdmin();toast("Listing removed")}catch(e){toast(e.message)}}})}
 $("hImages").addEventListener("change",async e=>{pendingImages=[];pendingImages=await prepareListingImages(e.target.files,"uploadPreview","uploadStatus")||[]});
 async function addHouse(){let name=$("hName").value.trim(),price=Number($("hPrice").value);if(!name||!Number.isSafeInteger(price)||price<=0)return toast("Enter a house name and whole-number price");if(!pendingImages.length)return toast("Upload at least one valid house photo (up to 5 MB each)");try{let data=await apiFetch("/api/listings",{method:"POST",body:JSON.stringify({name,price,type:$("hType").value,theme:$("hTheme").value.trim()||"Custom build",desc:$("hDesc").value.trim()||"A pre-built Adopt Me house listing.",images:pendingImages})});houses.unshift(data.listing);pendingImages=[];$("hName").value="";$("hPrice").value="";$("hTheme").value="";$("hDesc").value="";$("hImages").value="";$("uploadPreview").innerHTML="";$("uploadStatus").textContent="";renderFilters();renderHouses();renderAdmin();toast("House listing published ♡")}catch(e){toast(e.message)}}
 function openGallery(id){galleryHouse=houses.find(h=>h.id===id);if(!galleryHouse)return;galleryIndex=0;renderGallery()}
@@ -378,8 +390,7 @@ $("notificationList").addEventListener("click",e=>{const b=e.target.closest("[da
 $("markAllRead").addEventListener("click",async()=>{try{await apiFetch("/api/notifications/read-all",{method:"POST",body:"{}"});await refreshNotifications()}catch(e){toast(e.message)}});
 $("clearNotifications")?.addEventListener("click",async()=>{
   if(!notifItems.length)return toast("No notifications to clear");
-  if(!confirm("Clear all your notifications?"))return;
-  try{await apiFetch("/api/notifications/clear-all",{method:"POST",body:"{}"});await refreshNotifications();toast("Notifications cleared ♡")}catch(e){toast(e.message)}
+  showSiteConfirm({title:"Clear all notifications?",message:"All your notifications will be cleared from this account.",confirmText:"Clear notifications",onConfirm:async()=>{try{await apiFetch("/api/notifications/clear-all",{method:"POST",body:"{}"});await refreshNotifications();toast("Notifications cleared ♡")}catch(e){toast(e.message)}}});
 });
 async function loadThreads(){
   if(!currentUser)return;
