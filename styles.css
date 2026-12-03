@@ -1677,20 +1677,20 @@ button:disabled{opacity:.55;cursor:not-allowed;transform:none!important}
 .checkout-safe{color:#8b7884;font-size:10px;line-height:1.55}
 .checkout-optional{color:#a08e99;font-weight:500}
 @media(max-width:700px){
- .checkout-backdrop{display:block;padding:0;background:#fffafd;backdrop-filter:none;-webkit-backdrop-filter:none;overflow-y:auto}
- .checkout-screen{width:100%;min-height:100dvh;max-height:none;overflow:visible;padding: max(17px,env(safe-area-inset-top)) 15px max(24px,env(safe-area-inset-bottom));border:0;border-radius:0;box-shadow:none}
- .checkout-header{position:sticky;top:0;z-index:5;align-items:center;padding:8px 0 14px;background:rgba(255,250,253,.97);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
- .checkout-header h2{font-size:25px}
+ .checkout-backdrop{display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(48,32,44,.48);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);overflow-y:auto}
+ .checkout-screen{width:100%;max-width:520px;min-height:0;max-height:90dvh;overflow-y:auto;padding:17px 15px 20px;border:1px solid #eedde6;border-radius:21px;box-shadow:0 20px 60px rgba(49,30,43,.24)}
+ .checkout-header{position:sticky;top:-17px;z-index:5;align-items:center;padding:8px 0 13px;background:rgba(255,250,253,.97);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+ .checkout-header h2{font-size:24px}
  .checkout-header p{font-size:11px}
  .checkout-close{width:40px;height:40px;flex-basis:40px}
- .checkout-layout{grid-template-columns:minmax(0,1fr);gap:13px;padding-top:14px}
- .checkout-form{gap:11px}
- .checkout-block{gap:10px;padding:13px;border-radius:14px}
- .checkout-block h3{font-size:17px}
- .checkout-block .field{min-height:46px;font-size:16px}
- .checkout-block textarea.field{min-height:82px}
- .checkout-item>img,.checkout-item-placeholder{flex-basis:55px;width:55px;height:50px}
- .checkout-aside-card{position:static;padding:15px;border-radius:15px}
- .checkout-aside-card h3{font-size:19px}
- .checkout-submit{min-height:50px;font-size:14px}
+ .checkout-layout{grid-template-columns:minmax(0,1fr);gap:12px;padding-top:13px}
+ .checkout-form{gap:10px}
+ .checkout-block{gap:9px;padding:12px;border-radius:14px}
+ .checkout-block h3{font-size:16px}
+ .checkout-block .field{min-height:44px;font-size:16px}
+ .checkout-block textarea.field{min-height:76px}
+ .checkout-item>img,.checkout-item-placeholder{flex-basis:52px;width:52px;height:48px}
+ .checkout-aside-card{position:static;padding:13px;border-radius:14px}
+ .checkout-aside-card h3{font-size:18px}
+ .checkout-submit{min-height:48px;font-size:14px}
 }
