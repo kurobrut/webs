@@ -51,7 +51,7 @@ test('mobile shop and checkout work at narrow phone widths', async (t) => {
         return route.fulfill({ json: { user: { id: 11, email: 'buyer@example.test', role: 'buyer', name: 'Test Buyer', roblox: 'TestRoblox', contact: 'test-contact', avatar: '' } } });
       }
       if (url.pathname === '/api/listings') {
-        return route.fulfill({ json: { listings: [{ id: 7, sellerId: 22, name: 'Cozy Cottage', price: 123, type: 'Family House', theme: 'Coquette', desc: 'A lovely test house.', images: ['data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4MCIgaGVpZ2h0PSI2MCI+PHJlY3QgZmlsbD0iI2Y3ZGVlOCIg width="80" height="60"/></svg>', 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4MCIgaGVpZ2h0PSI2MCI+PHJlY3QgZmlsbD0iI2Y3ZGVlOCIg width="80" height="60"/></svg>', 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4MCIgaGVpZ2h0PSI2MCI+PHJlY3QgZmlsbD0iI2Y3ZGVlOCIg width="80" height="60"/></svg>'], featured: true }] } });
+        return route.fulfill({ json: { listings: [{ id: 7, sellerId: 22, name: 'Cozy Cottage', price: 123, type: 'Family House', theme: 'Coquette', desc: 'A lovely test house.', images: ['data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=', 'data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=', 'data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs='], featured: true }] } });
       }
       if (url.pathname === '/api/wishlist') return route.fulfill({ json: { listingIds: [] } });
       if (url.pathname === '/api/orders' && method === 'GET') return route.fulfill({ json: { orders: [] } });
