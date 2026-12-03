@@ -1316,3 +1316,27 @@ button:disabled{opacity:.55;cursor:not-allowed;transform:none!important}
 .house .cover .ribbon,.house .cover .availability-pill{z-index:2}
 @media(max-width:760px){.house .cover{height:clamp(165px,28vw,220px)}}
 @media(max-width:600px){.house .cover{height:clamp(190px,58vw,270px)}}
+
+
+/* Keep the mobile document viewport-bound; allow intentional inner carousels to scroll. */
+@media(max-width:600px){
+  html,body{
+    width:100%;
+    max-width:100%;
+    overflow-x:clip;
+  }
+  body{position:relative}
+  #shopView,.wrap,.header,.nav,.section,.sectionhead,.grid,.featured-grid{
+    min-width:0;
+    max-width:100%;
+  }
+  #shopView{width:100%;overflow-x:clip}
+  #listingSection .tools,
+  #listingSection .tools>*,
+  #listingSection .house,
+  #listingSection .housebody,
+  #listingSection .houseactions{
+    min-width:0;
+    max-width:100%;
+  }
+}
