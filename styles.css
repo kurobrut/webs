@@ -1642,3 +1642,55 @@ button:disabled{opacity:.55;cursor:not-allowed;transform:none!important}
   .photo-viewer-foot{display:flex;align-items:center;flex-direction:row;flex-wrap:wrap;gap:7px}
   .photo-viewer-thumbs{width:100%;max-width:100%;order:2}
 }
+
+
+/* Dedicated checkout layout: full-screen on phones, balanced modal on desktop */
+.checkout-backdrop{position:fixed;inset:0;z-index:950;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(48,32,44,.48);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);overflow-y:auto}
+.checkout-screen{box-sizing:border-box;width:min(900px,100%);max-height:92vh;overflow-y:auto;padding:26px;border:1px solid #eedde6;border-radius:24px;background:#fffafd;color:var(--ink);box-shadow:0 24px 80px rgba(49,30,43,.22)}
+.checkout-header{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;padding-bottom:20px;border-bottom:1px solid #f0e4ea}
+.checkout-kicker{color:#ad6688;font-size:10px;font-weight:900;letter-spacing:1.8px}
+.checkout-header h2{margin:6px 0 4px;font:700 clamp(25px,4vw,34px)/1.12 "Baloo 2","Trebuchet MS",sans-serif;color:#56384d}
+.checkout-header p{margin:0;color:#907d89;font-size:13px}
+.checkout-close{flex:0 0 42px;width:42px;height:42px;border:1px solid #eadce4;border-radius:13px;background:#fff;color:#76566a;font-size:19px}
+.checkout-layout{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:24px;padding-top:20px}
+.checkout-form{display:grid;gap:15px;min-width:0}
+.checkout-block{display:grid;gap:12px;padding:17px;border:1px solid #f0e3e9;border-radius:17px;background:#fff}
+.checkout-block h3{margin:0;color:#65485a;font:700 18px "Baloo 2","Trebuchet MS",sans-serif}
+.checkout-block label{display:grid;gap:6px;color:#735d6b;font-size:12px;font-weight:800}
+.checkout-block .field{box-sizing:border-box;width:100%;min-width:0;min-height:44px;padding:10px 12px;border:1px solid #e9dce3;border-radius:11px;background:#fff;font:inherit;font-weight:500;color:#584653}
+.checkout-block textarea.field{min-height:88px;resize:vertical}
+.checkout-items{display:grid;gap:9px}
+.checkout-item{display:flex;align-items:center;gap:11px;min-width:0;padding:8px;border-radius:12px;background:#fff8fb}
+.checkout-item>img,.checkout-item-placeholder{flex:0 0 62px;width:62px;height:54px;border-radius:9px;object-fit:cover;background:#f5eaf0}
+.checkout-item-placeholder{display:grid;place-items:center;font-size:24px}
+.checkout-item-name{display:grid;gap:3px;flex:1;min-width:0}
+.checkout-item-name b{overflow-wrap:anywhere;color:#60465a;font-size:13px}
+.checkout-item-name small{color:#95828e;font-size:11px}
+.checkout-item>strong{flex:0 0 auto;color:#985477;font-size:13px}
+.checkout-total,.checkout-aside-total{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:12px;border-top:1px solid #f0e4ea;color:#765d6e;font-size:13px;font-weight:800}
+.checkout-total strong,.checkout-aside-total b{color:#9c5277;font-size:22px}
+.checkout-aside-card{position:sticky;top:0;display:grid;gap:12px;padding:19px;border:1px solid #efdce6;border-radius:18px;background:linear-gradient(155deg,#fff3f8,#f8f3ff)}
+.checkout-aside-card h3{margin:0;color:#5e4055;font:700 22px/1.15 "Baloo 2","Trebuchet MS",sans-serif}
+.checkout-aside-card p{margin:0;color:#806e7b;font-size:12px;line-height:1.65}
+.checkout-aside-total{margin-top:5px}
+.checkout-submit{width:100%;min-height:48px;border-radius:12px;font-size:13px}
+.checkout-safe{color:#8b7884;font-size:10px;line-height:1.55}
+.checkout-optional{color:#a08e99;font-weight:500}
+@media(max-width:700px){
+ .checkout-backdrop{display:block;padding:0;background:#fffafd;backdrop-filter:none;-webkit-backdrop-filter:none;overflow-y:auto}
+ .checkout-screen{width:100%;min-height:100dvh;max-height:none;overflow:visible;padding: max(17px,env(safe-area-inset-top)) 15px max(24px,env(safe-area-inset-bottom));border:0;border-radius:0;box-shadow:none}
+ .checkout-header{position:sticky;top:0;z-index:5;align-items:center;padding:8px 0 14px;background:rgba(255,250,253,.97);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+ .checkout-header h2{font-size:25px}
+ .checkout-header p{font-size:11px}
+ .checkout-close{width:40px;height:40px;flex-basis:40px}
+ .checkout-layout{grid-template-columns:minmax(0,1fr);gap:13px;padding-top:14px}
+ .checkout-form{gap:11px}
+ .checkout-block{gap:10px;padding:13px;border-radius:14px}
+ .checkout-block h3{font-size:17px}
+ .checkout-block .field{min-height:46px;font-size:16px}
+ .checkout-block textarea.field{min-height:82px}
+ .checkout-item>img,.checkout-item-placeholder{flex-basis:55px;width:55px;height:50px}
+ .checkout-aside-card{position:static;padding:15px;border-radius:15px}
+ .checkout-aside-card h3{font-size:19px}
+ .checkout-submit{min-height:50px;font-size:14px}
+}
