@@ -226,7 +226,8 @@ function orderTimeline(status){
   if(progress[status]===undefined)return '<p class="muted">Order update: '+esc(status)+'</p>';
   return '<ol class="order-progress">'+steps.map((label,index)=>'<li class="'+(index<=progress[status]?"done":"")+'">'+label+'</li>').join("")+'</ol>';
 }
-function orderHistoryMarkup(history){if(!Array.isArray(history)||!history.length)return '';return '<details class="order-history"><summary>View status history · '+history.length+' update'+(history.length===1?'':'s')+'</summary><ol>'+history.map(item=>'<li><b>'+esc(item.to)+'</b><small>'+esc(fmtDate(item.date))+' · '+esc(item.actor||'Marketplace')+'</small></li>').join('')+'</ol></details>'}\nfunction reviewControls(order){
+function orderHistoryMarkup(history){if(!Array.isArray(history)||!history.length)return '';return '<details class="order-history"><summary>View status history · '+history.length+' update'+(history.length===1?'':'s')+'</summary><ol>'+history.map(item=>'<li><b>'+esc(item.to)+'</b><small>'+esc(fmtDate(item.date))+' · '+esc(item.actor||'Marketplace')+'</small></li>').join('')+'</ol></details>'}
+function reviewControls(order){
   if(order.status!=="Completed")return "";
   return order.items.filter(item=>item.id!==null).map(item=>
     '<details class="review-form"><summary>Vouch for '+esc(item.name)+'</summary><div class="stack"><textarea class="field" maxlength="1200" placeholder="Tell others about your purchase and handoff…"></textarea><button class="softbtn" onclick="submitReview(\''+esc(order.id)+'\','+Number(item.id)+',this)">Submit vouch</button></div></details>'
