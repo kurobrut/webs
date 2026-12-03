@@ -51,7 +51,7 @@ test('mobile shop and checkout work at narrow phone widths', async (t) => {
         return route.fulfill({ json: { user: { id: 11, email: 'buyer@example.test', role: 'buyer', name: 'Test Buyer', roblox: 'TestRoblox', contact: 'test-contact', avatar: '' } } });
       }
       if (url.pathname === '/api/listings') {
-        return route.fulfill({ json: { listings: [{ id: 7, sellerId: 22, name: 'Cozy Cottage', price: 123, type: 'Family House', theme: 'Coquette', desc: 'A lovely test house.', images: [], featured: true }] } });
+        return route.fulfill({ json: { listings: [{ id: 7, sellerId: 22, name: 'Cozy Cottage', price: 123, type: 'Family House', theme: 'Coquette', desc: 'A lovely test house.', images: ['data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4MCIgaGVpZ2h0PSI2MCI+PHJlY3QgZmlsbD0iI2Y3ZGVlOCIg width="80" height="60"/></svg>', 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4MCIgaGVpZ2h0PSI2MCI+PHJlY3QgZmlsbD0iI2Y3ZGVlOCIg width="80" height="60"/></svg>', 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4MCIgaGVpZ2h0PSI2MCI+PHJlY3QgZmlsbD0iI2Y3ZGVlOCIg width="80" height="60"/></svg>'], featured: true }] } });
       }
       if (url.pathname === '/api/wishlist') return route.fulfill({ json: { listingIds: [] } });
       if (url.pathname === '/api/orders' && method === 'GET') return route.fulfill({ json: { orders: [] } });
@@ -67,6 +67,19 @@ test('mobile shop and checkout work at narrow phone widths', async (t) => {
     await page.getByRole('heading', { name: 'Cozy Cottage' }).waitFor();
     const width = await page.evaluate(() => ({ viewport: window.innerWidth, document: document.documentElement.scrollWidth }));
     assert.ok(width.document <= width.viewport + 2, `horizontal overflow at ${viewport.width}px: ${JSON.stringify(width)}`);
+
+    await page.locator('.house .cover').click();
+    await page.locator('#overlay .detail-photo-button').first().waitFor();
+    assert.equal(await page.locator('#overlay .detail-photo-button').count(), 3);
+    await page.locator('#overlay .detail-photo-button').first().click();
+    await page.locator('#overlay .photo-viewer').waitFor();
+    assert.match(await page.locator('#overlay .photo-viewer-head').innerText(), /1 \/ 3/);
+    await page.keyboard.press('ArrowRight');
+    assert.match(await page.locator('#overlay .photo-viewer-head').innerText(), /2 \/ 3/);
+    await page.locator('#overlay .photo-viewer-image').click();
+    assert.ok(await page.locator('#overlay .photo-viewer-image').evaluate((img) => img.classList.contains('zoomed')));
+    await page.keyboard.press('Escape');
+    await page.locator('#overlay .photo-viewer').waitFor({ state: 'detached' });
 
     await page.locator('.house').getByRole('button', { name: 'Add to cart ♡' }).click();
     await page.locator('button[onclick="openCart()"]').click();
