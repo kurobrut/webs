@@ -1694,3 +1694,45 @@ button:disabled{opacity:.55;cursor:not-allowed;transform:none!important}
  .checkout-aside-card h3{font-size:18px}
  .checkout-submit{min-height:48px;font-size:14px}
 }
+
+
+/* Checkout should remain a compact dialog on phones, not resemble a page */
+@media(max-width:700px){
+  #overlay .checkout-backdrop{
+    position:fixed!important;inset:0!important;
+    display:flex!important;align-items:center!important;justify-content:center!important;
+    box-sizing:border-box!important;padding:18px!important;overflow-y:auto!important;
+  }
+  #overlay .checkout-screen{
+    box-sizing:border-box!important;
+    width:min(420px,calc(100vw - 36px))!important;
+    max-width:420px!important;
+    max-height:82dvh!important;
+    min-height:0!important;
+    margin:auto!important;
+    padding:14px!important;
+    overflow-y:auto!important;
+    border:1px solid #eedde6!important;
+    border-radius:18px!important;
+    box-shadow:0 18px 50px rgba(49,30,43,.25)!important;
+  }
+  #overlay .checkout-header{position:static!important;padding:2px 0 11px!important}
+  #overlay .checkout-header h2{font-size:21px!important}
+  #overlay .checkout-header p{font-size:10px!important}
+  #overlay .checkout-layout{display:flex!important;flex-direction:column!important;gap:9px!important;padding-top:10px!important}
+  #overlay .checkout-form{gap:9px!important}
+  #overlay .checkout-block{gap:8px!important;padding:10px!important;border-radius:12px!important}
+  #overlay .checkout-block h3{font-size:15px!important}
+  #overlay .checkout-block label{font-size:11px!important}
+  #overlay .checkout-block .field{min-height:40px!important;padding:8px 10px!important;font-size:14px!important}
+  #overlay .checkout-block textarea.field{min-height:62px!important}
+  #overlay .checkout-item{gap:8px!important;padding:6px!important}
+  #overlay .checkout-item>img,#overlay .checkout-item-placeholder{flex-basis:44px!important;width:44px!important;height:42px!important}
+  #overlay .checkout-aside-card{position:static!important;gap:8px!important;padding:10px!important}
+  #overlay .checkout-aside-card h3{font-size:16px!important}
+  #overlay .checkout-aside-card p{font-size:10px!important;line-height:1.4!important}
+  #overlay .checkout-aside-total{padding-top:7px!important}
+  #overlay .checkout-aside-total b{font-size:19px!important}
+  #overlay .checkout-submit{min-height:43px!important}
+  #overlay .checkout-safe{font-size:9px!important}
+}
