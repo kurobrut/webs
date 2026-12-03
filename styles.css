@@ -1408,3 +1408,9 @@ button:disabled{opacity:.55;cursor:not-allowed;transform:none!important}
 }
 
 .cover[data-photo-count]:not([data-photo-count="0"])::after{content:attr(data-photo-count) " photos  ↗";position:absolute;right:11px;top:11px;z-index:3;padding:6px 10px;border:1px solid rgba(255,255,255,.72);border-radius:999px;background:rgba(255,250,253,.92);color:#633e55;font-size:11px;font-weight:900;line-height:1.2;pointer-events:none;box-shadow:0 3px 12px rgba(55,30,45,.12)}
+
+.order-history{padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#fffafd}
+.order-history summary{cursor:pointer;color:var(--deep);font-size:12px;font-weight:800}
+.order-history ol{display:grid;gap:9px;margin:12px 0 2px;padding-left:19px}
+.order-history li{padding-left:3px;color:var(--ink)}
+.order-history li small{display:block;margin-top:3px;color:var(--muted);font-size:11px}
