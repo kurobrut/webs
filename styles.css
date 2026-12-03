@@ -1340,3 +1340,38 @@ button:disabled{opacity:.55;cursor:not-allowed;transform:none!important}
     max-width:100%;
   }
 }
+
+
+/* House detail photos: use the full gallery width and preserve each screenshot */
+.house-detail-modal{width:min(1100px,100%);max-height:92vh;padding:clamp(16px,2.4vw,26px)}
+.detail-gallery{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+  width:100%;
+  align-items:stretch;
+}
+.detail-gallery img{
+  display:block;
+  width:100%;
+  min-width:0;
+  height:auto;
+  aspect-ratio:4/3;
+  max-height:440px;
+  object-fit:contain;
+  object-position:center;
+  background:#f7f1f4;
+  border:1px solid #eee2e9;
+  border-radius:14px;
+}
+.detail-gallery.photos-1{grid-template-columns:minmax(0,1fr)}
+.detail-gallery.photos-1 img{aspect-ratio:16/9;max-height:560px}
+.detail-gallery.photos-3 img:first-child{grid-column:1/-1;aspect-ratio:16/9;max-height:500px}
+.detail-gallery.photos-4 img:first-child{grid-column:auto;grid-row:auto;aspect-ratio:4/3;min-height:0;height:auto}
+.detail-gallery .placeholder{grid-column:1/-1;min-height:260px;display:grid;place-items:center;border-radius:14px;background:#f7f1f4}
+@media(max-width:700px){
+  .house-detail-modal{width:100%;max-height:94vh;padding:14px}
+  .detail-gallery{grid-template-columns:minmax(0,1fr);gap:9px}
+  .detail-gallery img,.detail-gallery.photos-3 img:first-child,.detail-gallery.photos-4 img:first-child{grid-column:auto;grid-row:auto;aspect-ratio:4/3;max-height:360px;min-height:0}
+  .detail-gallery.photos-1 img{aspect-ratio:4/3;max-height:360px}
+}
