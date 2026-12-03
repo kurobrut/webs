@@ -1469,3 +1469,68 @@ button:disabled{opacity:.55;cursor:not-allowed;transform:none!important}
  .detail-gallery .detail-photo-button{aspect-ratio:4/3;max-height:none}
  .detail-gallery.photos-1 .detail-photo-button{grid-column:1/-1;aspect-ratio:4/3}
 }
+
+/* Storefront shopping redesign — cleaner product cards and obvious purchase actions */
+#listingSection{margin-top:46px;padding:clamp(18px,2.5vw,30px);border:1px solid #f0dce6;border-radius:28px;background:linear-gradient(180deg,#fffafd 0%,#fff 180px);box-shadow:0 14px 45px rgba(112,67,91,.06)}
+#listingSection .sectionhead{align-items:center;margin-bottom:20px;gap:18px}
+#listingSection .sectionhead .eyebrow{font-size:10px;letter-spacing:2px;color:#b36b8d;font-weight:1000}
+#listingSection .sectionhead h2{font-size:clamp(28px,3vw,38px);letter-spacing:-1px;color:#56384d}
+#listingSection .sectionhead:before{content:"Find a home that feels like you";display:block;position:absolute;transform:translateY(45px);font-size:13px;color:#947d8d}
+#listingSection .sectionhead{position:relative;padding-bottom:15px}
+#listingSection .tools{align-items:center;gap:8px}
+#listingSection .tools input{width:min(250px,100%)}
+#listingSection .tools .field{min-height:43px;border-radius:13px;background:#fff;border:1px solid #ead9e2;box-shadow:none}
+#listingSection .filters{gap:9px;padding:8px 0 20px}
+#listingSection .filter{border:1px solid #ead9e2;box-shadow:none;background:#fff;padding:9px 16px;font-size:12px}
+#listingSection .filter.active{background:#714d65;border-color:#714d65;color:#fff}
+#listingSection .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+#listingSection .house.shop-house-card{position:relative;border:1px solid #eadde5;border-radius:21px;background:#fff;box-shadow:0 5px 22px rgba(91,55,76,.07);overflow:hidden;transition:transform .2s,box-shadow .2s}
+#listingSection .house.shop-house-card:hover{transform:translateY(-4px);box-shadow:0 14px 32px rgba(91,55,76,.13)}
+#listingSection .cover{height:auto;aspect-ratio:1.35/1;background:#f8edf2;border:0;border-radius:0;display:block}
+#listingSection .cover-gallery{display:block;inset:0}
+#listingSection .cover-gallery img{display:none;width:100%;height:100%;object-fit:cover}
+#listingSection .cover-gallery img:first-child{display:block}
+#listingSection .cover[data-photo-count]:not([data-photo-count="0"])::after{content:attr(data-photo-count) " PHOTOS  ↗";position:absolute;top:auto;right:12px;bottom:12px;z-index:4;padding:7px 11px;border:1px solid rgba(255,255,255,.75);border-radius:999px;background:rgba(48,35,46,.72);color:#fff;font-size:10px;font-weight:900;letter-spacing:.3px;pointer-events:none}
+#listingSection .cover .ribbon{top:12px;left:12px;padding:7px 11px;border:0;background:rgba(255,250,253,.94);color:#8d5574}
+#listingSection .cover .availability-pill{top:12px;right:12px;bottom:auto;padding:6px 10px;border:1px solid rgba(255,255,255,.7);background:rgba(255,255,255,.94);color:#4e7d63;font-size:10px}
+#listingSection .housebody{padding:17px;gap:11px}
+#listingSection .meta{gap:6px}
+#listingSection .tag{padding:5px 9px;background:#fbf2f6;border:1px solid #f0e1e9;color:#89677b;font-size:10px}
+#listingSection .housebody h3{font-size:22px;line-height:1.15;color:#50374a}
+#listingSection .desc{min-height:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:#8a7b86;font-size:12px;line-height:1.6}
+#listingSection .housebody>.row{padding:12px 0;border-top:1px solid #f2e8ee;border-bottom:1px solid #f2e8ee}
+#listingSection .housebody>.row .price{font-size:25px;color:#9a5476;letter-spacing:-.5px}
+#listingSection .housebody>.row .muted{font-size:10px}
+#listingSection .listing-quantity{justify-content:flex-start;gap:14px;color:#75566a}
+#listingSection .listing-quantity .field{width:76px;height:36px;padding:5px;text-align:center;border:1px solid #eadde5;border-radius:10px;box-shadow:none}
+#listingSection .houseactions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:0}
+#listingSection .houseactions button{min-height:40px;padding:9px 10px;border-radius:11px;font-size:11px;font-weight:900;box-shadow:none}
+#listingSection .houseactions button:nth-child(4){grid-column:1/-1;grid-row:1;min-height:47px;background:linear-gradient(135deg,#825b75,#68465f);color:#fff;border:0;font-size:13px;box-shadow:0 5px 12px rgba(104,70,95,.17)}
+#listingSection .houseactions button:nth-child(3){grid-column:1/-1;grid-row:2;background:#fbf3f7;color:#76556a;border:1px solid #efdee7}
+#listingSection .houseactions button:nth-child(1){grid-column:1;grid-row:3;background:#fff;color:#86687b;border:1px solid #efdee7}
+#listingSection .houseactions button:nth-child(2){grid-column:2;grid-row:3;background:#fff;color:#a14e77;border:1px solid #efdee7}
+#listingSection .houseactions button:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+@media(max-width:900px){#listingSection .grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){
+ #listingSection{margin:28px -2px 0;padding:14px 11px;border-radius:20px}
+ #listingSection .sectionhead{align-items:stretch;flex-direction:column;padding-bottom:12px}
+ #listingSection .sectionhead:before{position:static;transform:none;order:2;margin-top:-5px}
+ #listingSection .tools{display:grid;grid-template-columns:1fr 1fr;width:100%}
+ #listingSection .tools input{grid-column:1/-1;width:100%}
+ #listingSection .tools .field{width:100%;min-width:0}
+ #listingSection .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+ #listingSection .cover{aspect-ratio:1/1;height:auto}
+ #listingSection .housebody{padding:11px;gap:8px}
+ #listingSection .housebody h3{font-size:17px}
+ #listingSection .desc{font-size:11px;min-height:35px}
+ #listingSection .housebody>.row{align-items:flex-start;flex-direction:column;gap:2px;padding:8px 0}
+ #listingSection .housebody>.row .price{font-size:20px}
+ #listingSection .listing-quantity{gap:7px;font-size:11px}
+ #listingSection .listing-quantity .field{width:62px;height:33px}
+ #listingSection .houseactions{grid-template-columns:1fr 1fr;gap:6px}
+ #listingSection .houseactions button{min-width:0;padding:8px 5px;font-size:10px}
+ #listingSection .houseactions button:nth-child(4){min-height:43px;font-size:11px}
+ #listingSection .cover .ribbon{font-size:9px;padding:5px 8px}
+ #listingSection .cover .availability-pill{font-size:9px;padding:5px 7px}
+}
+@media(max-width:380px){#listingSection .grid{grid-template-columns:1fr}#listingSection .cover{aspect-ratio:1.35/1}}
