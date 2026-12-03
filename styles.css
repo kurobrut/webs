@@ -1534,3 +1534,111 @@ button:disabled{opacity:.55;cursor:not-allowed;transform:none!important}
  #listingSection .cover .availability-pill{font-size:9px;padding:5px 7px}
 }
 @media(max-width:380px){#listingSection .grid{grid-template-columns:1fr}#listingSection .cover{aspect-ratio:1.35/1}}
+
+
+/* Mobile shop cards: compact two-column product tiles with stable controls */
+@media(max-width:600px){
+  #listingSection{padding:13px 10px;margin-top:25px;border-radius:18px}
+  #listingSection .grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+  #listingSection .house.shop-house-card{min-width:0;border-radius:14px}
+  #listingSection .cover{aspect-ratio:1.12/1!important;height:auto!important;max-height:156px}
+  #listingSection .housebody{padding:9px!important;gap:7px!important}
+  #listingSection .housebody h3{font-size:15px!important;line-height:1.2}
+  #listingSection .desc{display:none!important}
+  #listingSection .meta{flex-wrap:wrap;max-height:38px}
+  #listingSection .tag{font-size:8px;padding:3px 5px}
+  #listingSection .housebody>.row{padding:7px 0;gap:4px}
+  #listingSection .housebody>.row .price{font-size:17px!important}
+  #listingSection .housebody>.row small{font-size:9px}
+  #listingSection .listing-quantity{gap:5px;font-size:9px}
+  #listingSection .listing-quantity .field{width:48px!important;min-height:30px;height:30px;font-size:12px}
+  #listingSection .houseactions{grid-template-columns:1fr 1fr!important;gap:5px!important}
+  #listingSection .houseactions button{min-height:34px!important;padding:6px 4px!important;font-size:9px!important;border-radius:8px!important}
+  #listingSection .houseactions button:nth-child(4){grid-column:1/-1!important;grid-row:1!important;min-height:37px!important;font-size:11px!important}
+  #listingSection .houseactions button:nth-child(3){grid-column:1/-1!important;grid-row:2!important}
+  #listingSection .houseactions button:nth-child(1){grid-column:1!important;grid-row:3!important}
+}
+@media(max-width:360px){
+  #listingSection .grid{gap:7px!important}
+  #listingSection .housebody{padding:7px!important}
+  #listingSection .housebody h3{font-size:14px!important}
+  #listingSection .houseactions button{font-size:8px!important}
+}
+
+/* Mobile house detail: keep the close control reachable on short screens */
+.galleryback{
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+}
+.house-detail-modal{
+  box-sizing:border-box;
+  max-height:calc(100dvh - 24px);
+  overflow-y:auto;
+  overscroll-behavior:contain;
+}
+.house-detail-modal>.row:first-child{
+  position:sticky;
+  top:-1px;
+  z-index:8;
+  padding:5px 0 10px;
+  background:#fffafd;
+}
+@media(max-width:600px){
+  .galleryback{
+    display:flex;
+    align-items:flex-start;
+    justify-content:center;
+    padding: max(8px,env(safe-area-inset-top)) 8px max(8px,env(safe-area-inset-bottom));
+  }
+  .house-detail-modal{
+    width:100%;
+    max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 16px);
+    margin:auto 0;
+    padding:12px;
+    border-radius:16px;
+  }
+  .house-detail-modal>.row:first-child h2{font-size:21px;line-height:1.2}
+  .house-detail-modal>.row:first-child .softbtn{flex:0 0 auto;min-height:40px;padding:8px 11px}
+  .detail-gallery{gap:7px}
+  .detail-gallery .detail-photo-button{border-radius:10px}
+  .detail-columns{gap:12px}
+  .detail-buy{padding:13px}
+}
+
+/* Keep viewer arrows anchored while the photo itself is zoomed */
+.photo-viewer-stage{
+  position:relative;
+  overflow:hidden;
+  isolation:isolate;
+}
+.photo-viewer-image{
+  transform-origin:center center;
+  will-change:transform;
+}
+.photo-viewer-image.zoomed{
+  position:relative;
+  z-index:1;
+}
+.photo-nav{
+  position:absolute!important;
+  z-index:5!important;
+  top:50%!important;
+  margin:0!important;
+  transform:translateY(-50%)!important;
+  touch-action:manipulation;
+}
+.photo-nav:first-child{left:10px!important;right:auto!important}
+.photo-nav:last-child{right:10px!important;left:auto!important}
+@media(max-width:600px){
+  .photo-viewer-backdrop{display:flex;align-items:center;justify-content:center;overflow-y:auto;padding:max(6px,env(safe-area-inset-top)) 6px max(6px,env(safe-area-inset-bottom))}
+  .photo-viewer{width:100%;max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 12px);min-height:0;padding:9px;gap:8px}
+  .photo-viewer-head{min-height:38px}
+  .photo-viewer-head .softbtn{min-height:38px;padding:7px 10px}
+  .photo-viewer-stage{min-height:0;height:min(58dvh,480px);flex:0 1 auto}
+  .photo-viewer-image{max-width:100%;max-height:58dvh}
+  .photo-viewer-image.zoomed{transform:scale(1.35)}
+  .photo-nav{width:34px;height:42px;border-radius:11px;font-size:27px}
+  .photo-viewer-foot{display:flex;align-items:center;flex-direction:row;flex-wrap:wrap;gap:7px}
+  .photo-viewer-thumbs{width:100%;max-width:100%;order:2}
+}
